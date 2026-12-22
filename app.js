@@ -380,7 +380,7 @@
     const priorityQuests = state.quests.slice(0, 3);
     const doneCount = priorityQuests.filter(q => q.completed).length;
     document.getElementById('dash-today-progress').textContent = `Today: ${doneCount} / ${priorityQuests.length} priority quests`;
-    document.getElementById('dash-streak-text').textContent = state.settings.showStreaks ? `Optional streak: ${state.streak} days` : 'Streaks hidden';
+    document.getElementById('dash-streak-text').textContent = state.settings.showStreaks ? `Optional streak: ${state.streak} ${state.streak === 1 ? 'day' : 'days'}` : 'Streaks hidden';
 
     const pqContainer = document.getElementById('dash-priority-quests');
     pqContainer.innerHTML = priorityQuests.length ? priorityQuests.map(renderQuestRowHTML).join('') : '<p>No quests yet. Add one in the Quests tab.</p>';
@@ -486,9 +486,9 @@
         <p style="margin:0 0 6px; font-size:0.85rem; color:var(--text-2);"><strong>Triggers:</strong> ${(a.triggers || []).join(', ')}</p>
         <p style="margin:0 0 10px; font-size:0.95rem; color:var(--accent);"><strong>Strategy:</strong> ${a.execute}</p>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <label style="font-size:0.82rem; color:var(--text-2);">
-            Did your strategy work?
-            <select class="select" style="min-height:34px; width:auto; display:inline-block; margin-left:6px; padding:4px 8px; font-size:0.82rem;" data-followup-id="${a.id}">
+          <label style="font-size:0.82rem; color:var(--text-2); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span>Did your strategy work?</span>
+            <select class="select" style="min-height:34px; width:auto; flex-shrink:0; padding:4px 8px; font-size:0.82rem;" data-followup-id="${a.id}">
               ${['I haven\'t tried it yet', 'Yes', 'Partially', 'No'].map(opt => `<option value="${opt}" ${a.followUp === opt ? 'selected' : ''}>${opt}</option>`).join('')}
             </select>
           </label>
@@ -554,8 +554,8 @@
 
     const completedQuests = state.quests.filter(q => q.completed).length;
     document.getElementById('weekly-recap-stats').innerHTML = `
-      <div class="card-subtle">You have <strong>${completedQuests}</strong> completed quests active right now.</div>
-      <div class="card-subtle">You have built <strong>${state.adaptations.length}</strong> adaptation puzzle pieces.</div>
+      <div class="card-subtle">You have <strong>${completedQuests}</strong> completed ${completedQuests === 1 ? 'quest' : 'quests'} active right now.</div>
+      <div class="card-subtle">You have built <strong>${state.adaptations.length}</strong> adaptation puzzle ${state.adaptations.length === 1 ? 'piece' : 'pieces'}.</div>
       <div class="card-subtle">Total XP earned: <strong>${state.xp} XP</strong> (${getLevelInfo(state.xp).rank}).</div>
     `;
 
@@ -796,6 +796,10 @@
       document.getElementById('adapt-observe').value = 'I planned to study for an hour but spent the evening scrolling on my phone.';
       document.getElementById('adapt-adjustment').value = 'Put my phone across the room.';
       document.getElementById('adapt-execute').value = 'When I sit down to study, I will put my phone away and complete one 25-minute study session.';
+      selectedTriggers = ['Environment', 'Distraction'];
+      document.querySelectorAll('#adapt-triggers-group .chip').forEach(chip => {
+        chip.classList.toggle('selected', selectedTriggers.includes(chip.dataset.trigger));
+      });
     });
 
     document.getElementById('adapt-engine-form').addEventListener('submit', (e) => {
@@ -820,7 +824,7 @@
       if (document.getElementById('adapt-convert-quest').checked) {
         state.quests.unshift({
           id: `q_${Date.now()}`,
-          title: execute.slice(0, 80),
+          title: execute,
           category: 'discipline',
           xp: 30,
           completed: false,
@@ -1251,5 +1255,14 @@
         renderCharacter();
       });
     }
+
+    document.querySelectorAll('details.faq-item').forEach(det => {
+      const summary = det.querySelector('summary');
+      if (!summary) return;
+      summary.setAttribute('aria-expanded', det.open ? 'true' : 'false');
+      det.addEventListener('toggle', () => {
+        summary.setAttribute('aria-expanded', det.open ? 'true' : 'false');
+      });
+    });
   });
 })();
