@@ -299,6 +299,7 @@
               <p style="margin:0;" id="dash-focus-line">Current focus: Building consistency</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" id="open-tour-btn">? Quick Tour</button>
               <button type="button" class="btn btn-secondary btn-sm" data-app-tab="focus">Focus Timer</button>
               <button type="button" class="btn btn-primary btn-sm" id="dash-adapt-cta">+ Run Adaptation Cycle</button>
             </div>
@@ -856,10 +857,43 @@
         <button type="button" class="btn btn-ghost btn-sm" id="feedback-close-btn">Close</button>
       </div>
       <form id="feedback-form" style="display:flex; flex-direction:column; gap:12px;">
-        <label class="label" for="feedback-text">What's working well or what should we improve?</label>
-        <textarea id="feedback-text" class="textarea" required placeholder="Your honest feedback..."></textarea>
+        <div>
+          <label class="label" for="fb-useful">What did you find useful?</label>
+          <input type="text" id="fb-useful" class="input" placeholder="e.g., Adaptation Engine, Focus Timer..." />
+        </div>
+        <div>
+          <label class="label" for="fb-confused">What confused you?</label>
+          <input type="text" id="fb-confused" class="input" placeholder="Anything unclear?" />
+        </div>
+        <div>
+          <label class="label" for="fb-return">What would make you return tomorrow?</label>
+          <input type="text" id="fb-return" class="input" placeholder="e.g., Reminders, new challenges..." />
+        </div>
+        <div>
+          <label class="label" for="fb-recommend">Would you recommend ADAPT to a friend?</label>
+          <select id="fb-recommend" class="select">
+            <option value="Yes">Yes</option>
+            <option value="Maybe">Maybe</option>
+            <option value="Not yet">Not yet</option>
+          </select>
+        </div>
         <button type="submit" class="btn btn-primary">Save Feedback</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Quick Tour Modal -->
+  <div id="tour-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="badge" id="tour-step-badge">1 of 6</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="tour-close-btn">Close</button>
+      </div>
+      <h2 id="tour-title" style="font-size:1.3rem; margin-bottom:8px;">Your Daily Dashboard</h2>
+      <p id="tour-body" style="margin-bottom:16px;">See your 3 priority quests, Low Energy Mode, and today's focus in under 5 seconds.</p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="tour-next-btn">Next</button>
+      </div>
     </div>
   </div>
 

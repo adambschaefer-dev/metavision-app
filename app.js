@@ -367,7 +367,14 @@
   // Render Dashboard
   function renderDashboard() {
     const info = getLevelInfo(state.xp);
-    document.getElementById('dash-greeting').textContent = `Welcome back, ${state.profile.name || 'Adapter'}.`;
+    const name = state.profile.name || 'Adapter';
+    if (!state.onboarded && state.xp === 0) {
+      document.getElementById('dash-greeting').textContent = `Welcome, ${name}.`;
+    } else {
+      const hr = new Date().getHours();
+      const part = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+      document.getElementById('dash-greeting').textContent = `${part}, ${name}.`;
+    }
     document.getElementById('dash-focus-line').textContent = `Current focus: ${state.profile.focus} (${state.profile.dailyMinutes}/day)`;
 
     const gamCard = document.getElementById('dash-gamification-card');
@@ -909,11 +916,15 @@
     });
     document.getElementById('feedback-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const txt = document.getElementById('feedback-text').value.trim();
-      if (!txt) return;
-      state.feedback.push({ text: txt, date: todayISO() });
+      state.feedback.push({
+        useful: document.getElementById('fb-useful').value.trim(),
+        confused: document.getElementById('fb-confused').value.trim(),
+        returnTomorrow: document.getElementById('fb-return').value.trim(),
+        recommend: document.getElementById('fb-recommend').value,
+        date: todayISO()
+      });
       saveState();
-      document.getElementById('feedback-text').value = '';
+      e.target.reset();
       document.getElementById('feedback-modal').classList.add('hidden');
       showToast('Thank you! Feedback saved.');
     });
@@ -1264,5 +1275,42 @@
         summary.setAttribute('aria-expanded', det.open ? 'true' : 'false');
       });
     });
+  });
+})();
+
+/* Quick Tour Walkthrough */
+(() => {
+  const TOUR_STEPS = [
+    { title: '1. Daily Dashboard', body: 'See your 3 priority quests, Low Energy Mode, and today\'s focus in under 5 seconds.' },
+    { title: '2. XP & Ranks', body: 'Earn XP for completing quests and reflecting honestly. You never lose XP for missing a day.' },
+    { title: '3. The Adaptation Engine', body: 'Turn any setback into a "When-Then" strategy and collect puzzle pieces in your Strategy Library.' },
+    { title: '4. My Character', body: 'Pick a specialization and track recorded growth across 6 customizable life categories.' },
+    { title: '5. My Patterns', body: 'Spot recurring triggers from your own logs—calculated locally with transparent sample sizes.' },
+    { title: '6. Focus Timer', body: 'Run 5m–45m focus sessions, link them to active quests, and log distractions.' }
+  ];
+  let tourIdx = 0;
+  function renderTour() {
+    document.getElementById('tour-step-badge').textContent = `${tourIdx + 1} of ${TOUR_STEPS.length}`;
+    document.getElementById('tour-title').textContent = TOUR_STEPS[tourIdx].title;
+    document.getElementById('tour-body').textContent = TOUR_STEPS[tourIdx].body;
+    document.getElementById('tour-next-btn').textContent = tourIdx === TOUR_STEPS.length - 1 ? 'Done' : 'Next';
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const openBtn = document.getElementById('open-tour-btn');
+    const closeBtn = document.getElementById('tour-close-btn');
+    const nextBtn = document.getElementById('tour-next-btn');
+    const modal = document.getElementById('tour-modal');
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', () => { tourIdx = 0; renderTour(); modal.classList.remove('hidden'); });
+    }
+    if (closeBtn && modal) {
+      closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+    }
+    if (nextBtn && modal) {
+      nextBtn.addEventListener('click', () => {
+        if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTour(); }
+        else modal.classList.add('hidden');
+      });
+    }
   });
 })();
