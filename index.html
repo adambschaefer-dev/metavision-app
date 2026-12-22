@@ -10,6 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#070A10" />
+  <link rel="canonical" href="https://adambschaefer-dev.github.io/metavision-app/" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,6 +49,9 @@
         <button type="button" class="nav-link" data-app-tab="home">Home</button>
         <button type="button" class="nav-link" data-app-tab="quests">Quests</button>
         <button type="button" class="nav-link" data-app-tab="adapt">Adapt</button>
+        <button type="button" class="nav-link" data-app-tab="focus">Focus</button>
+        <button type="button" class="nav-link" data-app-tab="patterns">Patterns</button>
+        <button type="button" class="nav-link" data-app-tab="character">Character</button>
         <button type="button" class="nav-link" data-app-tab="progress">Progress</button>
         <button type="button" class="nav-link" data-app-tab="learn">Learn</button>
         <button type="button" class="nav-link" data-app-tab="profile">Profile</button>
@@ -83,13 +87,13 @@
           <div class="preview-shell" aria-label="Interactive dashboard preview">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
               <div>
-                <div style="font-size:0.75rem; color:var(--accent); font-weight:700; letter-spacing:0.06em;">LIVE PREVIEW // CHARACTER</div>
+                <div style="font-size:0.75rem; color:var(--accent); font-weight:700; letter-spacing:0.06em;">DEMO PREVIEW · SAMPLE DATA</div>
                 <div style="font-family:var(--font-display); font-weight:700; font-size:1.1rem;" id="preview-rank-label">Level 1 · Rookie</div>
               </div>
-              <span class="badge badge-achievement" id="preview-xp-badge">40 / 100 XP</span>
+              <span class="badge badge-achievement" id="preview-xp-badge">0 / 100 XP</span>
             </div>
             <div class="xp-bar-track" style="margin-bottom:16px;">
-              <div class="xp-bar-fill" id="preview-xp-bar" style="width:40%;"></div>
+              <div class="xp-bar-fill" id="preview-xp-bar" style="width:0%;"></div>
             </div>
             <div style="font-size:0.8rem; font-weight:600; color:var(--text-2); margin-bottom:8px;">TODAY'S PRIORITY QUESTS (CLICK TO TEST)</div>
             <div style="display:flex; flex-direction:column; gap:8px;" id="preview-quests-list">
@@ -289,12 +293,27 @@
       <div class="container">
         <!-- HOME / DASHBOARD -->
         <section id="tab-home" class="app-tab">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
             <div>
-              <h1 style="font-size:clamp(1.5rem, 3vw, 2rem); margin-bottom:4px;" id="dash-greeting">Welcome back.</h1>
+              <h1 style="font-size:clamp(1.5rem, 3vw, 2rem); margin-bottom:4px;" id="dash-greeting">Welcome.</h1>
               <p style="margin:0;" id="dash-focus-line">Current focus: Building consistency</p>
             </div>
-            <button type="button" class="btn btn-primary" id="dash-adapt-cta">+ Run Adaptation Cycle</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" data-app-tab="focus">Focus Timer</button>
+              <button type="button" class="btn btn-primary btn-sm" id="dash-adapt-cta">+ Run Adaptation Cycle</button>
+            </div>
+          </div>
+
+          <!-- Low Energy Mode & Rest Day -->
+          <div class="low-energy-banner" style="margin-bottom:16px;">
+            <div>
+              <strong style="font-size:0.9rem;">Low Energy Mode</strong>
+              <span style="font-size:0.82rem; color:var(--text-2); margin-left:6px;">Shrinks today's quests to 5-minute versions—no penalties.</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-ghost btn-sm" id="toggle-low-energy-btn">Enable Low Energy</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="rest-day-btn">Take Rest Day</button>
+            </div>
           </div>
 
           <!-- Level & XP Card -->
@@ -349,6 +368,95 @@
               <button type="button" class="btn btn-secondary btn-sm" id="save-reflection-btn" style="margin-top:8px;">Save Reflection</button>
             </div>
           </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
+          </div>
+        </section>
+
+        <!-- FOCUS TIMER TAB -->
+        <section id="tab-focus" class="app-tab hidden">
+          <div style="margin-bottom:20px;">
+            <h1 style="font-size:1.75rem; margin:0;">Focus Timer</h1>
+            <p style="margin:4px 0 0;">Track real focus sessions, link them to a quest, and log distractions to My Patterns.</p>
+          </div>
+          <div class="card" style="max-width:560px;">
+            <div class="chip-group" id="focus-presets" style="justify-content:center; margin-bottom:12px;">
+              <button type="button" class="chip" data-focus-mins="5">5m</button>
+              <button type="button" class="chip" data-focus-mins="15">15m</button>
+              <button type="button" class="chip selected" data-focus-mins="25">25m</button>
+              <button type="button" class="chip" data-focus-mins="45">45m</button>
+            </div>
+            <div class="timer-display" id="focus-timer-display">25:00</div>
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+              <button type="button" class="btn btn-primary" id="focus-start-btn">Start</button>
+              <button type="button" class="btn btn-secondary" id="focus-pause-btn">Pause</button>
+              <button type="button" class="btn btn-ghost" id="focus-reset-btn">Reset</button>
+              <button type="button" class="btn btn-ghost" id="focus-fullscreen-btn">Fullscreen</button>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label class="label" for="focus-quest-link">Link to Quest (optional)</label>
+              <select id="focus-quest-link" class="select"></select>
+            </div>
+            <div>
+              <label class="label" for="focus-distraction-input">What distracted you? (logs to My Patterns)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="focus-distraction-input" class="input" placeholder="e.g., Phone notifications, fatigue..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="focus-log-distraction-btn">Log</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MY PATTERNS TAB -->
+        <section id="tab-patterns" class="app-tab hidden">
+          <div style="margin-bottom:20px;">
+            <span class="badge" style="margin-bottom:8px;">Local Pattern Recognition</span>
+            <h1 style="font-size:1.75rem; margin:0;">My Patterns</h1>
+            <p style="margin:4px 0 0;">Observations calculated strictly from your locally recorded adaptations and focus sessions. No clinical diagnoses.</p>
+          </div>
+          <div id="patterns-observations-list" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;"></div>
+          <div class="card">
+            <h2 style="font-size:1.1rem; margin-bottom:8px;">Optional Behavioral Experiment</h2>
+            <p id="patterns-experiment-text" style="margin:0;">Log at least 2 adaptations to generate a tailored behavioral experiment.</p>
+          </div>
+        </section>
+
+        <!-- MY CHARACTER TAB -->
+        <section id="tab-character" class="app-tab hidden">
+          <div style="margin-bottom:20px;">
+            <h1 style="font-size:1.75rem; margin:0;">My Character</h1>
+            <p style="margin:4px 0 0;">Choose your specialization and track your recorded growth across 6 attributes.</p>
+          </div>
+          <div class="grid-2" style="margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div id="character-avatar-svg" style="margin:0 auto 12px; width:120px; height:120px;"></div>
+              <h2 id="character-title" style="font-size:1.25rem; margin:0;">Adapter · The Strategist</h2>
+              <p id="character-rank-line" style="margin:4px 0 12px;">Level 1 · Rookie · 0 XP</p>
+              <label class="label" for="character-spec-select">Specialization</label>
+              <select id="character-spec-select" class="select">
+                <option value="The Strategist">The Strategist</option>
+                <option value="The Athlete">The Athlete</option>
+                <option value="The Scholar">The Scholar</option>
+                <option value="The Creator">The Creator</option>
+                <option value="The Builder">The Builder</option>
+                <option value="The Leader">The Leader</option>
+              </select>
+            </div>
+            <div class="card">
+              <h2 style="font-size:1.1rem; margin-bottom:8px;">How Scores Work</h2>
+              <p style="font-size:0.9rem;">Each attribute starts at 15 and increases by +5 whenever you complete a quest or adaptation in that category (capped at 100).</p>
+              <p style="font-size:0.85rem; color:var(--text-3); margin:0;">These scores reflect recorded activities only—never intelligence, personality quality, or psychological health.</p>
+            </div>
+          </div>
         </section>
 
         <!-- QUESTS TAB -->
@@ -380,6 +488,18 @@
           <div class="card">
             <h2 style="font-size:1.1rem; margin-bottom:12px;">Active Quests</h2>
             <div id="all-quests-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
           </div>
         </section>
 
@@ -459,6 +579,18 @@
             <h2 style="font-size:1.15rem; margin-bottom:12px;">Your Puzzle Piece Library</h2>
             <div id="puzzle-library-list" style="display:flex; flex-direction:column; gap:12px;"></div>
           </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
+          </div>
         </section>
 
         <!-- PROGRESS TAB -->
@@ -501,6 +633,18 @@
             <h2 style="font-size:1.1rem; margin-bottom:12px;">Achievement Badges</h2>
             <div id="all-badges-grid" class="grid-3"></div>
           </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
+          </div>
         </section>
 
         <!-- LEARN TAB -->
@@ -511,6 +655,18 @@
             <p style="margin:4px 0 0;">Plain-language lessons with practical exercises and verified public health &amp; research sources. Educational only—not medical advice.</p>
           </div>
           <div id="learn-lessons-grid" class="grid-2"></div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
+          </div>
         </section>
 
         <!-- PROFILE TAB -->
@@ -546,6 +702,10 @@
               <p style="font-size:0.9rem;">All your quests, adaptations, and reflections are stored locally in your browser.</p>
               <div style="display:flex; flex-direction:column; gap:10px;">
                 <button type="button" class="btn btn-secondary" id="export-data-btn">Export My Data (JSON)</button>
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                  Import Data (JSON)
+                  <input type="file" id="import-data-input" accept="application/json" class="sr-only" />
+                </label>
                 <button type="button" class="btn btn-secondary" id="open-feedback-btn">Send Beta Feedback</button>
                 <button type="button" class="btn btn-ghost" id="redo-onboarding-btn">Redo 60-Second Onboarding</button>
                 <button type="button" class="btn btn-danger" id="delete-all-data-btn">Delete All Local Data</button>
@@ -555,6 +715,18 @@
                 <button type="button" class="nav-link" data-app-tab="terms">Terms &amp; Disclaimer</button>
               </div>
             </div>
+          </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
           </div>
         </section>
 
@@ -571,6 +743,18 @@
             </ul>
             <button type="button" class="btn btn-secondary btn-sm" data-app-tab="profile">Back to Profile</button>
           </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
+          </div>
         </section>
 
         <!-- TERMS TAB -->
@@ -584,6 +768,18 @@
               <li>If you are experiencing a mental health crisis or substance use emergency, please contact a qualified healthcare professional or call/text 988 (in the US/Canada).</li>
             </ul>
             <button type="button" class="btn btn-secondary btn-sm" data-app-tab="profile">Back to Profile</button>
+          </div>
+          <!-- Daily Check-ins -->
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
+              <div class="chip-group">
+                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
+                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
+                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
+              </div>
+            </div>
+            <div id="checkin-panel"></div>
           </div>
         </section>
       </div>

@@ -69,8 +69,10 @@
   function getDefaultState() {
     return {
       onboarded: false,
+      lowEnergyMode: false,
       profile: {
         name: 'Adapter',
+        specialization: 'The Strategist',
         focus: 'Becoming more disciplined',
         blocker: 'Procrastination',
         dailyMinutes: '15 minutes',
@@ -89,6 +91,9 @@
         { id: 'q3', title: 'Run 1 Adaptation Cycle on a setback', category: 'discipline', xp: 35, completed: false, priority: true }
       ],
       adaptations: [],
+      distractions: [],
+      dismissedPatterns: [],
+      checkins: { morning: '', afternoon: '', evening: '' },
       categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
       activityByDay: {},
       badges: [],
@@ -242,13 +247,13 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  // Landing Preview Interactive Quests
+  // Landing Preview Interactive Quests (isolated demo state, starts at 0 XP)
   let previewQuests = [
     { id: 'pq1', title: 'Put phone across the room for 25m study', xp: 25, done: false },
-    { id: 'pq2', title: '15-minute walk or stretch', xp: 15, done: true },
+    { id: 'pq2', title: '15-minute walk or stretch', xp: 15, done: false },
     { id: 'pq3', title: 'Log 1 setback in Adaptation Engine', xp: 35, done: false }
   ];
-  let previewXp = 40;
+  let previewXp = 0;
 
   function renderLandingPreview() {
     const list = document.getElementById('preview-quests-list');
@@ -908,5 +913,343 @@
       document.getElementById('feedback-modal').classList.add('hidden');
       showToast('Thank you! Feedback saved.');
     });
+  });
+})();
+
+/* ==================== ADAPT 2.0 EXTENSIONS ==================== */
+(() => {
+  'use strict';
+
+  // Register Service Worker for PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  const APP_STORAGE_KEY = 'adapt_app_v2';
+  function getState() {
+    try {
+      return JSON.parse(localStorage.getItem(APP_STORAGE_KEY) || '{}');
+    } catch { return {}; }
+  }
+  function setState(s) {
+    try {
+      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(s));
+    } catch { /* ignore */ }
+  }
+
+  // Time-of-day greeting
+  function updateGreeting() {
+    const el = document.getElementById('dash-greeting');
+    if (!el) return;
+    const s = getState();
+    const name = (s.profile && s.profile.name) || 'Adapter';
+    if (!s.onboarded && !s.xp) {
+      el.textContent = `Welcome, ${name}.`;
+      return;
+    }
+    const hr = new Date().getHours();
+    const part = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    el.textContent = `${part}, ${name}.`;
+  }
+
+  // Low Energy Mode & Rest Day
+  function initLowEnergyAndRest() {
+    const leBtn = document.getElementById('toggle-low-energy-btn');
+    const restBtn = document.getElementById('rest-day-btn');
+    if (leBtn) {
+      leBtn.addEventListener('click', () => {
+        const s = getState();
+        s.lowEnergyMode = !s.lowEnergyMode;
+        setState(s);
+        leBtn.textContent = s.lowEnergyMode ? 'Disable Low Energy' : 'Enable Low Energy';
+        const pq = document.getElementById('dash-priority-quests');
+        if (pq) {
+          pq.querySelectorAll('.quest-row').forEach(row => {
+            const titleEl = row.querySelector('div > div > div:first-child');
+            if (!titleEl) return;
+            if (s.lowEnergyMode) {
+              if (!titleEl.dataset.orig) titleEl.dataset.orig = titleEl.textContent;
+              titleEl.textContent = `5-min version: ${titleEl.dataset.orig}`;
+            } else if (titleEl.dataset.orig) {
+              titleEl.textContent = titleEl.dataset.orig;
+            }
+          });
+        }
+      });
+    }
+    if (restBtn) {
+      restBtn.addEventListener('click', () => {
+        alert('Rest Day logged. No XP or streak penalties—recovery is part of adaptation.');
+      });
+    }
+  }
+
+  // Daily Check-ins
+  let activeCheckin = 'morning';
+  function renderCheckin() {
+    const panel = document.getElementById('checkin-panel');
+    if (!panel) return;
+    const s = getState();
+    const val = (s.checkins && s.checkins[activeCheckin]) || '';
+    const prompts = {
+      morning: 'How is your energy today, and what is the 1 thing that matters most?',
+      afternoon: 'How is your day going? Do you need to shrink or reschedule any task?',
+      evening: 'What went well today, and what will you do differently tomorrow?'
+    };
+    panel.innerHTML = `
+      <p style="font-size:0.9rem; margin-bottom:8px;">${prompts[activeCheckin]}</p>
+      <textarea id="checkin-textarea" class="textarea" style="min-height:72px;" placeholder="Write a quick note...">${val}</textarea>
+      <button type="button" class="btn btn-secondary btn-sm" id="save-checkin-btn" style="margin-top:8px;">Save Check-In</button>
+    `;
+    document.getElementById('save-checkin-btn').addEventListener('click', () => {
+      const cur = getState();
+      cur.checkins = cur.checkins || {};
+      cur.checkins[activeCheckin] = document.getElementById('checkin-textarea').value;
+      setState(cur);
+    });
+  }
+
+  // Focus Timer
+  let timerSeconds = 25 * 60;
+  let timerInterval = null;
+  function updateTimerDisplay() {
+    const el = document.getElementById('focus-timer-display');
+    if (!el) return;
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const sec = String(timerSeconds % 60).padStart(2, '0');
+    el.textContent = `${m}:${sec}`;
+  }
+
+  function initFocusTimer() {
+    const questSel = document.getElementById('focus-quest-link');
+    if (questSel) {
+      const s = getState();
+      const quests = (s.quests || []).filter(q => !q.completed);
+      questSel.innerHTML = '<option value="">None (general focus)</option>' +
+        quests.map(q => `<option value="${q.id}">${q.title}</option>`).join('');
+    }
+    document.querySelectorAll('[data-focus-mins]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = Number(btn.dataset.focusMins) * 60;
+        document.querySelectorAll('[data-focus-mins]').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        updateTimerDisplay();
+      });
+    });
+
+    const startBtn = document.getElementById('focus-start-btn');
+    const pauseBtn = document.getElementById('focus-pause-btn');
+    const resetBtn = document.getElementById('focus-reset-btn');
+    const fsBtn = document.getElementById('focus-fullscreen-btn');
+    const logDistBtn = document.getElementById('focus-log-distraction-btn');
+
+    if (startBtn) {
+      startBtn.addEventListener('click', () => {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+        }, 1000);
+      });
+    }
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        const sel = document.querySelector('[data-focus-mins].selected');
+        timerSeconds = (sel ? Number(sel.dataset.focusMins) : 25) * 60;
+        updateTimerDisplay();
+      });
+    }
+    if (fsBtn) {
+      fsBtn.addEventListener('click', () => {
+        const overlay = document.createElement('div');
+        overlay.className = 'focus-fullscreen';
+        overlay.innerHTML = `
+          <span class="badge">Distraction-Free Focus</span>
+          <div class="timer-display" id="fs-timer-val">${document.getElementById('focus-timer-display').textContent}</div>
+          <button type="button" class="btn btn-secondary" id="exit-fs-btn">Exit Fullscreen</button>
+        `;
+        document.body.appendChild(overlay);
+        const sync = setInterval(() => {
+          const fsVal = document.getElementById('fs-timer-val');
+          const mainVal = document.getElementById('focus-timer-display');
+          if (fsVal && mainVal) fsVal.textContent = mainVal.textContent;
+        }, 500);
+        document.getElementById('exit-fs-btn').addEventListener('click', () => {
+          clearInterval(sync);
+          overlay.remove();
+        });
+      });
+    }
+    if (logDistBtn) {
+      logDistBtn.addEventListener('click', () => {
+        const inp = document.getElementById('focus-distraction-input');
+        const val = inp && inp.value.trim();
+        if (!val) return;
+        const s = getState();
+        s.distractions = s.distractions || [];
+        s.distractions.push({ text: val, date: new Date().toISOString().slice(0, 10) });
+        setState(s);
+        inp.value = '';
+        renderPatterns();
+      });
+    }
+  }
+
+  // My Patterns
+  function renderPatterns() {
+    const list = document.getElementById('patterns-observations-list');
+    const expEl = document.getElementById('patterns-experiment-text');
+    if (!list) return;
+    const s = getState();
+    const adapts = s.adaptations || [];
+    const dists = s.distractions || [];
+    const obs = [];
+
+    if (adapts.length >= 2) {
+      const counts = {};
+      adapts.forEach(a => (a.triggers || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      if (top) {
+        obs.push({
+          id: 'pat_trigger',
+          text: `${top[1]} of your ${adapts.length} recorded adaptations involved "${top[0]}".`,
+          sample: `Sample size: ${adapts.length} adaptations`
+        });
+      }
+    }
+    if (dists.length >= 1) {
+      obs.push({
+        id: 'pat_dist',
+        text: `You logged ${dists.length} focus distraction(s), most recently "${dists[dists.length - 1].text}".`,
+        sample: `Sample size: ${dists.length} focus logs`
+      });
+    }
+
+    const visible = obs.filter(o => !(s.dismissedPatterns || []).includes(o.id));
+    list.innerHTML = visible.length
+      ? visible.map(o => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <p style="margin:0 0 4px; color:var(--text); font-weight:500;">${o.text}</p>
+              <span style="font-size:0.78rem; color:var(--text-3);">${o.sample} · Correlation only, not causation.</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-dismiss-pat="${o.id}">Dismiss</button>
+          </div>
+        </div>
+      `).join('')
+      : '<div class="card"><p style="margin:0; color:var(--text-3);">Log at least 2 adaptations or focus distractions to see personal patterns.</p></div>';
+
+    list.querySelectorAll('[data-dismiss-pat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cur = getState();
+        cur.dismissedPatterns = cur.dismissedPatterns || [];
+        cur.dismissedPatterns.push(btn.dataset.dismissPat);
+        setState(cur);
+        renderPatterns();
+      });
+    });
+
+    if (expEl && adapts.length >= 2) {
+      expEl.textContent = 'Experiment: For the next 3 days, prepare your environment 5 minutes before your hardest quest and compare completion.';
+    }
+  }
+
+  // My Character
+  function renderCharacter() {
+    const avatarEl = document.getElementById('character-avatar-svg');
+    const titleEl = document.getElementById('character-title');
+    const rankEl = document.getElementById('character-rank-line');
+    const specSel = document.getElementById('character-spec-select');
+    if (!avatarEl || !specSel) return;
+    const s = getState();
+    const spec = (s.profile && s.profile.specialization) || 'The Strategist';
+    const name = (s.profile && s.profile.name) || 'Adapter';
+    const xp = s.xp || 0;
+    let lvl = 1, rem = xp;
+    while (rem >= 100 * lvl) { rem -= 100 * lvl; lvl++; }
+    const rank = lvl >= 50 ? 'Master Adapter' : lvl >= 35 ? 'Elite' : lvl >= 20 ? 'Specialist' : lvl >= 10 ? 'Strategist' : lvl >= 5 ? 'Challenger' : 'Rookie';
+    specSel.value = spec;
+    titleEl.textContent = `${name} · ${spec}`;
+    if (rankEl) rankEl.textContent = `Level ${lvl} · ${rank} · ${xp} XP`;
+    avatarEl.innerHTML = `
+      <svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Character geometric avatar">
+        <circle cx="60" cy="60" r="54" fill="#0D1420" stroke="#00D4FF" stroke-width="2"/>
+        <polygon points="60,20 92,45 80,88 40,88 28,45" fill="rgba(99,102,241,0.25)" stroke="#6366F1" stroke-width="2"/>
+        <circle cx="60" cy="56" r="14" fill="#00D4FF"/>
+      </svg>
+    `;
+  }
+
+  // Validated JSON Import
+  function initImport() {
+    const inp = document.getElementById('import-data-input');
+    if (!inp) return;
+    inp.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (typeof parsed !== 'object' || !Array.isArray(parsed.quests)) {
+            alert('Invalid ADAPT backup file.');
+            return;
+          }
+          setState(parsed);
+          location.reload();
+        } catch {
+          alert('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateGreeting();
+    initLowEnergyAndRest();
+    renderCheckin();
+    initFocusTimer();
+    renderPatterns();
+    renderCharacter();
+    initImport();
+
+    document.querySelectorAll('[data-checkin-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCheckin = btn.dataset.checkinTab;
+        document.querySelectorAll('[data-checkin-tab]').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        renderCheckin();
+      });
+    });
+
+    const specSel = document.getElementById('character-spec-select');
+    if (specSel) {
+      specSel.addEventListener('change', () => {
+        const s = getState();
+        s.profile = s.profile || {};
+        s.profile.specialization = specSel.value;
+        setState(s);
+        renderCharacter();
+      });
+    }
   });
 })();

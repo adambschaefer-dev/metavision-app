@@ -1,14 +1,15 @@
 {
   "name": "ADAPT // Personal Development",
   "short_name": "ADAPT",
-  "description": "Turn setbacks into strategies, build better habits, and track your progress across the areas of life you care about.",
-  "start_url": "/",
+  "description": "Understand yourself. Learn from setbacks. Adapt your behavior.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#070A10",
   "theme_color": "#070A10",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
