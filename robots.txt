@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adambschaefer-dev.github.io/metavision-app/sitemap.xml
