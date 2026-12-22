@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADAPT // The Rewire Learning Engine</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --bg-elevated: #0b1120;
+      --card: #0e172a;
+      --card-hover: #13203a;
+      --border: rgba(0, 195, 255, 0.16);
+      --border-strong: rgba(0, 195, 255, 0.45);
+      --accent: #00d4ff;
+      --accent-2: #3b82f6;
+      --danger: #ff3b5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(0, 212, 255, 0.09), transparent 40%),
+        radial-gradient(circle at 82% 28%, rgba(59, 130, 246, 0.09), transparent 42%),
+        linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 15, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .logo {
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transform: rotate(45deg);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a:not(.btn-primary) {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.18s;
+    }
+
+    .nav-links a:not(.btn-primary):hover { color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #020617;
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 34px rgba(0, 212, 255, 0.42);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 96px 0 72px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(0, 212, 255, 0.08);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 6vw, 4.7rem);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      max-width: 880px;
+      margin: 0 auto 22px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #ffffff 0%, var(--accent) 55%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.15rem;
+      max-width: 640px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* STATS STRIP */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 56px 0 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: left;
+    }
+
+    .stat-num {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* SECTION */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      margin-bottom: 36px;
+    }
+
+    .section-kicker {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      max-width: 620px;
+      margin-top: 10px;
+    }
+
+    /* 4-STAGE GRID */
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .stage-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+    }
+
+    .stage-index {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .stage-card h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .stage-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* INTERACTIVE ENGINE */
+    .engine-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .step-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .step-pill.active {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--text);
+    }
+
+    .step-pill.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .step-pill strong {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .domain-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .chip.selected {
+      background: rgba(0, 212, 255, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    textarea, input[type="text"], input[type="email"] {
+      width: 100%;
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12);
+    }
+
+    textarea { min-height: 98px; resize: vertical; }
+
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .puzzle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .puzzle-card:hover { border-color: var(--border-strong); }
+
+    .puzzle-card.selected {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, 0.12);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.16);
+    }
+
+    .puzzle-card .tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .puzzle-card h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .puzzle-card p { font-size: 0.8rem; color: var(--muted); }
+
+    .custom-piece-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .destroy-box {
+      border: 1px solid rgba(255, 59, 92, 0.4);
+      background: rgba(255, 59, 92, 0.06);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .destroy-box label { color: #ff8fa3; }
+
+    .equation-preview {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(59, 130, 246, 0.08));
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .eq-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .eq-formula {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+
+    .eq-meta {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .engine-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* LOG */
+    .log-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .log-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .log-domain {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .log-title { font-weight: 800; font-size: 1rem; margin-bottom: 6px; }
+    .log-desc { color: var(--muted); font-size: 0.88rem; }
+
+    .log-empty {
+      text-align: center;
+      color: var(--dim);
+      padding: 28px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    /* BRAIN VISUAL */
+    .brain-shell {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .brain-visual-wrap {
+      background: radial-gradient(circle at 50% 45%, rgba(0, 212, 255, 0.08), transparent 65%), #060b16;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .brain-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .brain-region {
+      cursor: pointer;
+      transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
+    }
+
+    .brain-region.dimmed { opacity: 0.35; }
+    .brain-region.active {
+      opacity: 1;
+      filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.75));
+    }
+
+    .pathway {
+      stroke: rgba(0, 212, 255, 0.22);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-dasharray: 6 6;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease;
+    }
+
+    .pathway.active {
+      stroke: var(--accent);
+      stroke-width: 3.5;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .brain-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .brain-info {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .brain-info-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .brain-info h3 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .brain-metric {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .brain-metric strong {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+
+    .brain-metric p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* SUBSTANCE IMPACT PANEL */
+    .substance-card {
+      margin-top: 24px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 28px;
+    }
+
+    .substance-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .substance-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .sub-metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .sub-metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .sub-metric-name {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .sub-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .sub-metric p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .science-note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--dim);
+    }
+
+    /* RECOVERY TIMELINE */
+    .timeline-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .tl-node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .tl-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .tl-time {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .tl-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .tl-node p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .tl-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .tl-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* XP / LEVEL SYSTEM */
+    .xp-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .xp-hud {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(59, 130, 246, 0.06));
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+
+    .xp-level-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: #060b16;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .xp-level-badge span {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    .xp-level-badge strong {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .xp-rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .xp-rank-name {
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .xp-numbers {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .xp-bar-track {
+      height: 12px;
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #60a5fa, #4ade80);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.5);
+    }
+
+    .xp-total-pill {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .xp-total-pill strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .quest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .quest-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .quest-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .quest-card.completed {
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    .quest-card h4 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    .quest-card p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .quest-xp {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid var(--border-strong);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .quest-card.completed .quest-xp {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.5);
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    .levelup-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #86efac;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .levelup-banner.show { display: block; }
+
+    /* STREAK + SKILL TREE + SHARE CARD */
+    .xp-extras {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .skill-panel, .share-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .skill-panel h4, .share-panel h4 {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .skill-row {
+      margin-bottom: 10px;
+    }
+
+    .skill-row:last-child { margin-bottom: 0; }
+
+    .skill-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .skill-row-top span { color: var(--muted); }
+    .skill-row-top strong { color: #f1f5f9; }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rank-card-preview {
+      background: linear-gradient(135deg, #060b16 0%, #0d1b36 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .rank-card-preview .rc-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .rank-card-preview .rc-main {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .rank-card-preview .rc-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .share-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* WAITLIST */
+    .waitlist-card {
+      background: linear-gradient(135deg, #0b1529 0%, #091122 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 48px 36px;
+      text-align: center;
+    }
+
+    .waitlist-form {
+      display: flex;
+      gap: 12px;
+      max-width: 480px;
+      margin: 26px auto 0;
+    }
+
+    .toast {
+      margin-top: 14px;
+      color: #4ade80;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      color: var(--dim);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .stats, .stages, .step-bar, .substance-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline-track { grid-template-columns: 1fr; }
+      .quest-grid { grid-template-columns: 1fr; }
+      .xp-extras { grid-template-columns: 1fr; }
+      .xp-hud { grid-template-columns: 1fr; text-align: left; }
+      .xp-total-pill { text-align: left; }
+      .puzzle-grid { grid-template-columns: 1fr; }
+      .brain-shell { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .waitlist-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <a class="logo" href="#">
+        <span class="logo-dot"></span>
+        <span>ADAPT //</span>
+      </a>
+      <div class="nav-links">
+        <a href="#framework">The Loop</a>
+        <a href="#brain">Brain Map</a>
+        <a href="#xp">XP &amp; Quests</a>
+        <a href="#engine">Try the Engine</a>
+        <a href="#log">Adaptation Log</a>
+        <a href="#waitlist" class="btn btn-primary" style="padding: 9px 18px;">Join Beta</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">The Rewire Loop</div>
+      <h1>Stop grinding passively.<br /><span class="gradient-text">Upgrade how you think.</span></h1>
+      <p>
+        Most apps make you watch 40 hours of videos. ADAPT turns every mistake into a sharp, testable rule in 60 seconds—built on real feedback loops and neuroplasticity.
+      </p>
+      <div class="hero-actions">
+        <a href="#engine" class="btn btn-primary">Run an Adaptation Cycle</a>
+        <a href="#framework" class="btn btn-ghost">How It Works</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-num" id="statCycles">0</div>
+          <div class="stat-label">Adaptations Logged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4 Steps</div>
+          <div class="stat-label">Observe → Destroy → Recombine</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statPieces">0</div>
+          <div class="stat-label">Puzzle Pieces Collected</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">Real-Time</div>
+          <div class="stat-label">Post-Failure Synthesis</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="framework">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">The Rewire Loop</div>
+        <h2>Linear learning is too slow.</h2>
+        <p class="section-sub">
+          Top performers don't wait to finish a playlist. They treat every loss as raw data and rebuild their playbook in four fast moves.
+        </p>
+      </div>
+
+      <div class="stages">
+        <div class="stage-card">
+          <div class="stage-index">01 / SCAN</div>
+          <h3>Full-Field Read</h3>
+          <p>Zoom out from the outcome. Capture the exact variables, context, and friction point where your current play broke down.</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-index">02 / ISOLATE</div>
+          <h3>Collect Skill Modules</h3>
+          <p>Break the gap into discrete, reusable mechanics. Borrow patterns from tape, metrics, or sharper systems.</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-index">03 / RESET</div>
+          <h3>Drop the Old Rule</h3>
+          <p>Stop clinging to what worked last week. Explicitly name the assumption or habit you're cutting out.</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-index">04 / EXECUTE</div>
+          <h3>New Winning Rule</h3>
+          <p>Combine the modules into one crisp, testable rule you will run on your very next rep.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="brain">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Neuroscience of Adaptation</div>
+        <h2>How the brain rewires to reach your goals</h2>
+        <p class="section-sub">
+          Every adaptation cycle recruits four brain systems—turning raw feedback into prediction-error signals, updated mental models, and faster goal-directed execution.
+        </p>
+      </div>
+
+      <div class="brain-shell">
+        <div class="brain-visual-wrap">
+          <svg class="brain-svg" viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive diagram of how the brain adapts across four stages to reach a goal">
+            <!-- Subtle outer brain silhouette -->
+            <path d="M125 225 C82 220, 62 182, 74 140 C80 105, 112 72, 160 60 C205 42, 275 40, 330 62 C382 76, 424 114, 426 164 C428 205, 398 238, 354 246 C322 252, 286 250, 260 242 C240 264, 214 278, 198 306 L168 302 C176 270, 178 248, 160 236 Z"
+              fill="#0b1529" stroke="rgba(0,212,255,0.28)" stroke-width="2" />
+
+            <!-- Goal node on the right -->
+            <circle cx="496" cy="154" r="34" fill="rgba(0,212,255,0.12)" stroke="#00d4ff" stroke-width="2" />
+            <text x="496" y="150" text-anchor="middle" fill="#00d4ff" font-size="11" font-weight="800" letter-spacing="1">GOAL</text>
+            <text x="496" y="166" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="600">STATE</text>
+
+            <!-- Pathways -->
+            <path id="path-0" class="pathway" d="M356 176 Q300 218 248 196" />
+            <path id="path-1" class="pathway" d="M248 196 Q240 132 254 106" />
+            <path id="path-2" class="pathway" d="M254 106 Q198 112 162 146" />
+            <path id="path-3" class="pathway active" d="M162 146 Q330 40 462 148" />
+
+            <!-- 01 Visual & Parietal Cortex (Observe) -->
+            <g class="brain-region active" id="region-0" onclick="selectBrain(0)">
+              <ellipse cx="358" cy="164" rx="50" ry="44" fill="rgba(0,212,255,0.22)" stroke="#00d4ff" stroke-width="2" />
+              <text x="358" y="159" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="800">01 OBSERVE</text>
+              <text x="358" y="175" text-anchor="middle" fill="#7dd3fc" font-size="9.5">Visual / Parietal</text>
+            </g>
+
+            <!-- 02 Hippocampus & Temporal Lobe (Deconstruct) -->
+            <g class="brain-region" id="region-1" onclick="selectBrain(1)">
+              <ellipse cx="250" cy="202" rx="50" ry="34" fill="rgba(59,130,246,0.22)" stroke="#60a5fa" stroke-width="2" />
+              <text x="250" y="198" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="800">02 PIECES</text>
+              <text x="250" y="213" text-anchor="middle" fill="#93c5fd" font-size="9.5">Hippocampus</text>
+            </g>
+
+            <!-- 03 Anterior Cingulate Cortex (Destroy) -->
+            <g class="brain-region" id="region-2" onclick="selectBrain(2)">
+              <ellipse cx="252" cy="108" rx="46" ry="30" fill="rgba(255,59,92,0.2)" stroke="#ff3b5c" stroke-width="2" />
+              <text x="252" y="104" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="800">03 DESTROY</text>
+              <text x="252" y="119" text-anchor="middle" fill="#fda4af" font-size="9.5">ACC Error Signal</text>
+            </g>
+
+            <!-- 04 Prefrontal Cortex (Synthesize & Execute) -->
+            <g class="brain-region" id="region-3" onclick="selectBrain(3)">
+              <ellipse cx="152" cy="146" rx="52" ry="44" fill="rgba(34,197,94,0.18)" stroke="#4ade80" stroke-width="2" />
+              <text x="152" y="141" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="800">04 EXECUTE</text>
+              <text x="152" y="157" text-anchor="middle" fill="#86efac" font-size="9.5">Prefrontal Cortex</text>
+            </g>
+
+            <text x="24" y="340" fill="#64748b" font-size="10.5">Click any brain region to inspect its role in adaptation and goal achievement →</text>
+          </svg>
+        </div>
+
+        <div>
+          <div class="brain-controls">
+            <button class="chip selected" data-brain="0" onclick="selectBrain(0)">01 Observe</button>
+            <button class="chip" data-brain="1" onclick="selectBrain(1)">02 Pieces</button>
+            <button class="chip" data-brain="2" onclick="selectBrain(2)">03 Destroy</button>
+            <button class="chip" data-brain="3" onclick="selectBrain(3)">04 Execute</button>
+          </div>
+          <div class="brain-info" id="brainInfo">
+            <div class="brain-info-kicker" id="brainKicker">Stage 01 • Visual & Parietal Cortex</div>
+            <h3 id="brainTitle">Full-Field Spatial Attention</h3>
+            <p id="brainSummary" style="color:var(--muted); font-size:0.93rem;">
+              The parietal cortex acts as your attentional radar—filtering noise so your brain tracks only the variables that matter.
+            </p>
+            <div class="brain-metric">
+              <strong>How the Brain Is Affected</strong>
+              <p id="brainEffect">Sharpens selective attention networks and reduces cognitive overload by compressing complex scenes into key cues.</p>
+            </div>
+            <div class="brain-metric">
+              <strong>How It Reaches Your Goal</strong>
+              <p id="brainGoal">You spot bottlenecks, opponent tells, and opportunities earlier—before reacting on autopilot.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="substance-card">
+        <div class="substance-head">
+          <div>
+            <div class="section-kicker" style="margin-bottom:4px;">Evidence-Based Comparison</div>
+            <h3 style="font-size:1.25rem; font-weight:800;">How Cannabis (THC) &amp; Nicotine Affect This Loop</h3>
+          </div>
+          <div class="brain-controls" style="margin-bottom:0;" id="substanceControls">
+            <button class="chip selected" data-sub="baseline" onclick="selectSubstance('baseline')">Baseline (Clear)</button>
+            <button class="chip" data-sub="thc" onclick="selectSubstance('thc')">Cannabis (THC)</button>
+            <button class="chip" data-sub="nicotine" onclick="selectSubstance('nicotine')">Nicotine</button>
+          </div>
+        </div>
+        <div class="substance-grid" id="substanceGrid"></div>
+        <p class="science-note" id="scienceNote"></p>
+      </div>
+
+      <div class="substance-card">
+        <div class="substance-head">
+          <div>
+            <div class="section-kicker" style="margin-bottom:4px;">Recovery Projection</div>
+            <h3 style="font-size:1.25rem; font-weight:800;">If a Regular 5-Year User Quits Today</h3>
+          </div>
+          <div class="brain-controls" style="margin-bottom:0;" id="timelineControls">
+            <button class="chip selected" data-tl="thc" onclick="selectTimeline('thc')">Cannabis (THC)</button>
+            <button class="chip" data-tl="nicotine" onclick="selectTimeline('nicotine')">Nicotine</button>
+          </div>
+        </div>
+        <div class="timeline-track" id="timelineTrack"></div>
+        <p class="science-note" id="timelineNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="xp">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Gamified Progression</div>
+        <h2>Level up your brain like a game</h2>
+        <p class="section-sub">
+          Complete daily Rewire Loop habits to earn XP, rank up, and lock in stronger neural pathways. Saving a new equation in the Engine below also awards <strong>+50 XP</strong>.
+        </p>
+      </div>
+
+      <div class="xp-shell">
+        <div class="xp-hud">
+          <div class="xp-level-badge">
+            <span>LVL</span>
+            <strong id="xpLevel">1</strong>
+          </div>
+          <div>
+            <div class="xp-rank-row">
+              <div class="xp-rank-name" id="xpRank">Rookie</div>
+              <div class="xp-numbers" id="xpProgressText">0 / 100 XP</div>
+            </div>
+            <div class="xp-bar-track">
+              <div class="xp-bar-fill" id="xpBarFill"></div>
+            </div>
+          </div>
+          <div class="xp-total-pill">
+            <strong id="xpTotal">0 XP</strong>
+            <span id="xpCompletedCount">0 quests done today</span>
+            <div class="streak-pill" id="xpStreakPill">0-Day Streak</div>
+          </div>
+        </div>
+
+        <div class="quest-grid" id="questGrid"></div>
+
+        <div class="custom-piece-row">
+          <input type="text" id="customQuestInput" placeholder="Add your own daily habit quest (e.g., 30-min deep work, Read 10 pages)..." />
+          <button class="btn btn-ghost" onclick="addCustomQuest()">+ Add Quest (+30 XP)</button>
+          <button class="btn btn-ghost" onclick="resetDailyQuests()" style="font-size:0.82rem;">Reset Day</button>
+        </div>
+
+        <div class="levelup-banner" id="levelupBanner"></div>
+
+        <div class="xp-extras">
+          <div class="skill-panel">
+            <h4>Skill-Tree Stats</h4>
+            <div id="skillTreeList"></div>
+          </div>
+          <div class="share-panel">
+            <h4>Shareable Rank Card</h4>
+            <div class="rank-card-preview">
+              <div class="rc-top">
+                <span>ADAPT // PLAYER CARD</span>
+                <span id="rcStreak">0D STREAK</span>
+              </div>
+              <div class="rc-main" id="rcMain">LVL 1 • Rookie</div>
+              <div class="rc-sub" id="rcSub">0 Total XP • 0 Adaptations Logged</div>
+            </div>
+            <div class="share-actions">
+              <button class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;" onclick="downloadRankCard()">Download PNG</button>
+              <button class="btn btn-ghost" style="padding:8px 14px; font-size:0.8rem;" onclick="copyRankSummary()">Copy Text</button>
+            </div>
+            <div class="toast" id="shareToast" style="margin-top:8px; font-size:0.8rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engine">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Interactive Prototype</div>
+        <h2>Run your Adaptation Engine</h2>
+        <p class="section-sub">
+          Walk through one live cycle. Your synthesized equations are saved locally in your Adaptation Log below.
+        </p>
+      </div>
+
+      <div class="engine-shell">
+        <div class="step-bar">
+          <button class="step-pill active" data-step="0" onclick="goStep(0)">
+            <strong>Step 01</strong>Observe
+          </button>
+          <button class="step-pill" data-step="1" onclick="goStep(1)">
+            <strong>Step 02</strong>Puzzle Pieces
+          </button>
+          <button class="step-pill" data-step="2" onclick="goStep(2)">
+            <strong>Step 03</strong>Destroy
+          </button>
+          <button class="step-pill" data-step="3" onclick="goStep(3)">
+            <strong>Step 04</strong>Synthesize
+          </button>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="step-panel active" id="panel-0">
+          <label>Select your arena</label>
+          <div class="domain-row" id="domainRow">
+            <button class="chip selected" data-domain="Coding & Building">Coding & Building</button>
+            <button class="chip" data-domain="Trading & Markets">Trading & Markets</button>
+            <button class="chip" data-domain="Sales & Business">Sales & Business</button>
+            <button class="chip" data-domain="Sports & Lifting">Sports & Lifting</button>
+            <button class="chip" data-domain="Gaming & Strategy">Gaming & Strategy</button>
+          </div>
+          <label for="scenarioInput">What happened / where did your current formula break?</label>
+          <textarea id="scenarioInput" placeholder="Example: I kept shipping features nobody asked for because I assumed users cared about customization before speed..."></textarea>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step-panel" id="panel-1">
+          <label>Select the missing puzzle pieces (pick 1–3)</label>
+          <div class="puzzle-grid" id="puzzleGrid"></div>
+          <label for="customPieceInput">Or add a custom skill module</label>
+          <div class="custom-piece-row">
+            <input type="text" id="customPieceInput" placeholder="e.g., Pre-commit checklist, Blind-spot check..." />
+            <button class="btn btn-ghost" onclick="addCustomPiece()">+ Add Piece</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step-panel" id="panel-2">
+          <div class="destroy-box">
+            <label for="destroyInput">What old assumption, default habit, or blind rule are you dropping?</label>
+            <textarea id="destroyInput" placeholder="Example: Stop equating 'more effort' with 'better leverage'. Stop building before validating demand."></textarea>
+          </div>
+          <label for="nextRepInput">What is the single next rep where you'll test the new formula?</label>
+          <input type="text" id="nextRepInput" placeholder="e.g., Next 3 user calls, tomorrow's trading open, next squat session..." />
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="step-panel" id="panel-3">
+          <div class="equation-preview">
+            <div class="eq-label">Your New Winning Equation</div>
+            <div class="eq-formula" id="eqFormula">—</div>
+            <div class="eq-meta" id="eqMeta"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveAdaptation()">Save Equation to Adaptation Log</button>
+          <div class="toast" id="engineToast"></div>
+        </div>
+
+        <div class="engine-footer">
+          <button class="btn btn-ghost" id="prevBtn" onclick="prevStep()">← Back</button>
+          <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Next Step →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="container">
+      <div class="section-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+        <div>
+          <div class="section-kicker">Saved Evolution History</div>
+          <h2>Your Adaptation Log</h2>
+        </div>
+        <button class="btn btn-ghost" onclick="clearLog()" style="font-size:0.82rem; padding:8px 14px;">Clear Log</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </section>
+
+  <section id="waitlist">
+    <div class="container">
+      <div class="waitlist-card">
+        <div class="section-kicker">Early Access</div>
+        <h2>Build your personal ADAPT OS.</h2>
+        <p class="section-sub" style="margin: 10px auto 0;">
+          We're turning this into an AI-powered adaptation workspace for founders, traders, athletes, and builders.
+        </p>
+        <form class="waitlist-form" onsubmit="joinWaitlist(event)">
+          <input type="email" id="emailInput" required placeholder="you@domain.com" />
+          <button type="submit" class="btn btn-primary">Get Early Access</button>
+        </form>
+        <div class="toast" id="waitlistToast"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      ADAPT // Built with original brand & neuroscience-backed Rewire Loop architecture.
+    </div>
+  </footer>
+
+  <script>
+    const DEFAULT_PIECES = [
+      { tag: "Vision", title: "Blind-Spot Scan", desc: "A variable you didn't measure before acting." },
+      { tag: "Timing", title: "Tempo Control", desc: "Acting too early, too late, or rushing execution." },
+      { tag: "Leverage", title: "High-Signal Input", desc: "Focusing on the 20% lever instead of noise." },
+      { tag: "Feedback", title: "Faster Loop", desc: "Testing smaller so failure teaches immediately." },
+      { tag: "Model", title: "Opponent Read", desc: "Seeing how the market/system actually reacts." },
+      { tag: "Execution", title: "Constraint Strip", desc: "Removing friction so the right move is automatic." }
+    ];
+
+    let state = {
+      step: 0,
+      domain: "Coding & Building",
+      selectedPieces: ["Blind-Spot Scan"],
+      customPieces: []
+    };
+
+    const STORAGE_KEY = "adapt_rewire_log_v1";
+
+    function getLog() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setLog(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderLog();
+    }
+
+    function renderPieces() {
+      const grid = document.getElementById("puzzleGrid");
+      const all = [...DEFAULT_PIECES, ...state.customPieces];
+      grid.innerHTML = all.map(p => {
+        const selected = state.selectedPieces.includes(p.title);
+        return `
+          <div class="puzzle-card ${selected ? "selected" : ""}" onclick="togglePiece('${escapeHtml(p.title)}')">
+            <div class="tag">${escapeHtml(p.tag)}</div>
+            <h4>${escapeHtml(p.title)}</h4>
+            <p>${escapeHtml(p.desc)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function togglePiece(title) {
+      if (state.selectedPieces.includes(title)) {
+        state.selectedPieces = state.selectedPieces.filter(x => x !== title);
+      } else {
+        state.selectedPieces.push(title);
+      }
+      function copyRankSummary() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+      const text = `ADAPT // LVL ${lvl} ${rank} | ${s.xp} XP | ${s.streak || 0}-day streak | ${getLog().length} adaptations logged`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const t = document.getElementById("shareToast");
+      t.textContent = "Copied rank summary!";
+      setTimeout(() => (t.textContent = ""), 2500);
+    }
+
+    function downloadRankCard() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+      const adaptations = getLog().length;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 960, 540);
+      grad.addColorStop(0, "#05080f");
+      grad.addColorStop(1, "#0e1d3b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+
+      ctx.strokeStyle = "#00d4ff";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 912, 492);
+
+      ctx.fillStyle = "#00d4ff";
+      ctx.font = "bold 24px -apple-system, sans-serif";
+      ctx.fillText("ADAPT // PLAYER RANK CARD", 64, 90);
+
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "bold 22px -apple-system, sans-serif";
+      ctx.fillText(`${s.streak || 0}-DAY STREAK`, 700, 90);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 72px -apple-system, sans-serif";
+      ctx.fillText(`LVL ${lvl}`, 64, 210);
+
+      ctx.fillStyle = "#60a5fa";
+      ctx.font = "bold 44px -apple-system, sans-serif";
+      ctx.fillText(rank.toUpperCase(), 64, 270);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 28px -apple-system, sans-serif";
+      ctx.fillText(`${s.xp} TOTAL XP   •   ${adaptations} ADAPTATIONS LOGGED`, 64, 345);
+
+      const barX = 64, barY = 400, barW = 832, barH = 26;
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = "#00d4ff";
+      ctx.fillRect(barX, barY, barW * ((s.xp % 100) / 100), barH);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 20px -apple-system, sans-serif";
+      ctx.fillText(`${s.xp % 100} / 100 XP TO NEXT LEVEL`, 64, 466);
+
+      const link = document.createElement("a");
+      link.download = `adapt-rank-lvl${lvl}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      const t = document.getElementById("shareToast");
+      t.textContent = "Downloaded rank card PNG!";
+      setTimeout(() => (t.textContent = ""), 2500);
+    }
+
+    renderPieces();
+    }
+
+    function addCustomPiece() {
+      const input = document.getElementById("customPieceInput");
+      const val = input.value.trim();
+      if (!val) return;
+      state.customPieces.push({ tag: "Custom", title: val, desc: "Added from your own observation." });
+      state.selectedPieces.push(val);
+      input.value = "";
+      function copyRankSummary() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+      const text = `ADAPT // LVL ${lvl} ${rank} | ${s.xp} XP | ${s.streak || 0}-day streak | ${getLog().length} adaptations logged`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const t = document.getElementById("shareToast");
+      t.textContent = "Copied rank summary!";
+      setTimeout(() => (t.textContent = ""), 2500);
+    }
+
+    function downloadRankCard() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+      const adaptations = getLog().length;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 960, 540);
+      grad.addColorStop(0, "#05080f");
+      grad.addColorStop(1, "#0e1d3b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+
+      ctx.strokeStyle = "#00d4ff";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 912, 492);
+
+      ctx.fillStyle = "#00d4ff";
+      ctx.font = "bold 24px -apple-system, sans-serif";
+      ctx.fillText("ADAPT // PLAYER RANK CARD", 64, 90);
+
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "bold 22px -apple-system, sans-serif";
+      ctx.fillText(`${s.streak || 0}-DAY STREAK`, 700, 90);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 72px -apple-system, sans-serif";
+      ctx.fillText(`LVL ${lvl}`, 64, 210);
+
+      ctx.fillStyle = "#60a5fa";
+      ctx.font = "bold 44px -apple-system, sans-serif";
+      ctx.fillText(rank.toUpperCase(), 64, 270);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 28px -apple-system, sans-serif";
+      ctx.fillText(`${s.xp} TOTAL XP   •   ${adaptations} ADAPTATIONS LOGGED`, 64, 345);
+
+      const barX = 64, barY = 400, barW = 832, barH = 26;
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = "#00d4ff";
+      ctx.fillRect(barX, barY, barW * ((s.xp % 100) / 100), barH);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 20px -apple-system, sans-serif";
+      ctx.fillText(`${s.xp % 100} / 100 XP TO NEXT LEVEL`, 64, 466);
+
+      const link = document.createElement("a");
+      link.download = `adapt-rank-lvl${lvl}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      const t = document.getElementById("shareToast");
+      t.textContent = "Downloaded rank card PNG!";
+      setTimeout(() => (t.textContent = ""), 2500);
+    }
+
+    renderPieces();
+    }
+
+    function goStep(index) {
+      state.step = index;
+      document.querySelectorAll(".step-panel").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+      document.querySelectorAll(".step-pill").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+        el.classList.toggle("done", i < index);
+      });
+      document.getElementById("prevBtn").style.visibility = index === 0 ? "hidden" : "visible";
+      document.getElementById("nextBtn").style.display = index === 3 ? "none" : "inline-flex";
+      if (index === 3) updateEquationPreview();
+    }
+
+    function nextStep() {
+      if (state.step < 3) goStep(state.step + 1);
+    }
+
+    function prevStep() {
+      if (state.step > 0) goStep(state.step - 1);
+    }
+
+    function updateEquationPreview() {
+      const scenario = document.getElementById("scenarioInput").value.trim() || "Current bottleneck identified";
+      const destroyed = document.getElementById("destroyInput").value.trim() || "Old default habit";
+      const nextRep = document.getElementById("nextRepInput").value.trim() || "Next live rep";
+      const pieces = state.selectedPieces.length ? state.selectedPieces.join(" + ") : "Full-Field Scan";
+
+      document.getElementById("eqFormula").textContent =
+        `[${pieces}] − [${destroyed}] = Win (${state.domain})`;
+      document.getElementById("eqMeta").textContent =
+        `Trigger: ${scenario}  •  Test on: ${nextRep}`;
+    }
+
+    function saveAdaptation() {
+      const scenario = document.getElementById("scenarioInput").value.trim() || "Bottleneck observed in session";
+      const destroyed = document.getElementById("destroyInput").value.trim() || "Old assumption discarded";
+      const nextRep = document.getElementById("nextRepInput").value.trim() || "Next live rep";
+      const pieces = state.selectedPieces.length ? [...state.selectedPieces] : ["Full-Field Scan"];
+
+      const entry = {
+        id: Date.now(),
+        domain: state.domain,
+        formula: `[${pieces.join(" + ")}] − [${destroyed}]`,
+        scenario,
+        nextRep,
+        piecesCount: pieces.length,
+        date: new Date().toLocaleDateString()
+      };
+
+      const log = getLog();
+      log.unshift(entry);
+      setLog(log);
+
+      const toast = document.getElementById("engineToast");
+      toast.textContent = "Saved to your Adaptation Log (+50 XP!).";
+      awardXP(50);
+      setTimeout(() => (toast.textContent = ""), 3500);
+    }
+
+    function renderLog() {
+      const list = document.getElementById("logList");
+      const items = getLog();
+      const totalPieces = items.reduce((sum, item) => sum + (item.piecesCount || 0), 0);
+
+      document.getElementById("statCycles").textContent = items.length;
+      document.getElementById("statPieces").textContent = totalPieces;
+
+      if (!items.length) {
+        list.innerHTML = `<div class="log-empty">No adaptations logged yet. Run a cycle above to save your first winning equation.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => `
+        <div class="log-item">
+          <div>
+            <div class="log-domain">${escapeHtml(item.domain)} • ${escapeHtml(item.date)}</div>
+            <div class="log-title">${escapeHtml(item.formula)}</div>
+            <div class="log-desc">Trigger: ${escapeHtml(item.scenario)} • Next test: ${escapeHtml(item.nextRep)}</div>
+          </div>
+          <button class="btn btn-ghost" style="padding:6px 12px; font-size:0.78rem;" onclick="deleteItem(${item.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteItem(id) {
+      setLog(getLog().filter(x => x.id !== id));
+    }
+
+    function clearLog() {
+      setLog([]);
+    }
+
+    function joinWaitlist(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) return;
+      document.getElementById("waitlistToast").textContent = `You're on the list (${email}).`;
+      document.getElementById("emailInput").value = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    document.getElementById("domainRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#domainRow .chip").forEach(c => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.domain = btn.dataset.domain;
+    });
+
+    const BRAIN_STAGES = [
+      {
+        kicker: "Stage 01 • Visual & Parietal Cortex",
+        title: "Full-Field Spatial Attention",
+        summary: "The parietal cortex acts as your attentional radar—filtering noise so your brain tracks only the variables that matter.",
+        effect: "Sharpens selective attention networks and reduces cognitive overload by compressing complex scenes into key cues.",
+        goal: "You spot bottlenecks, opponent tells, and opportunities earlier—before reacting on autopilot."
+      },
+      {
+        kicker: "Stage 02 • Hippocampus & Temporal Lobe",
+        title: "Encoding Discrete Puzzle Pieces",
+        summary: "The hippocampus isolates a specific lesson from experience and binds it to your existing memory network.",
+        effect: "Triggers neuroplasticity and synaptic strengthening around reusable patterns instead of passive memorization.",
+        goal: "You build a growing library of modular tactics you can pull into brand-new situations under pressure."
+      },
+      {
+        kicker: "Stage 03 • Anterior Cingulate Cortex (ACC)",
+        title: "Prediction Error & Formula Breaking",
+        summary: "When reality beats or breaks your expectation, the ACC fires an error signal that flags the outdated rule.",
+        effect: "Releases dopamine/norepinephrine learning signals that weaken stale neural pathways and open the brain to rewiring.",
+        goal: "You stop repeating losing habits and rapidly discard assumptions that block progress toward your goal."
+      },
+      {
+        kicker: "Stage 04 • Prefrontal Cortex (PFC)",
+        title: "Recombining & Goal-Directed Action",
+        summary: "The prefrontal cortex takes your new puzzle pieces and assembles a crisp, executable rule aimed at the goal state.",
+        effect: "Repeated successful reps myelinate the new circuit—making complex decisions faster, calmer, and more automatic.",
+        goal: "Every cycle turns deliberate adaptation into effortless execution closer to your target outcome."
+      }
+    ];
+
+    function selectBrain(idx) {
+      document.querySelectorAll(".brain-controls .chip").forEach((c, i) => {
+        c.classList.toggle("selected", i === idx);
+      });
+      document.querySelectorAll(".brain-region").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+        el.classList.toggle("dimmed", i !== idx);
+      });
+      document.querySelectorAll(".pathway").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+      const d = BRAIN_STAGES[idx];
+      document.getElementById("brainKicker").textContent = d.kicker;
+      document.getElementById("brainTitle").textContent = d.title;
+      document.getElementById("brainSummary").textContent = d.summary;
+      document.getElementById("brainEffect").textContent = d.effect;
+      document.getElementById("brainGoal").textContent = d.goal;
+    }
+
+    const SUBSTANCE_DATA = {
+      baseline: {
+        note: "Baseline assumes a rested, sober state. Bars show relative conceptual impact across the 4 stages (not literal individual lab percentages—dose, tolerance, and genetics shift real-world effect sizes).",
+        items: [
+          { name: "01 Attention", badge: "Baseline", pct: 75, color: "#00d4ff", desc: "Frontoparietal network coordinates norepinephrine and acetylcholine to filter noise and track multiple variables accurately." },
+          { name: "02 Memory", badge: "Baseline", pct: 75, color: "#60a5fa", desc: "Glutamate-driven long-term potentiation (LTP) in the hippocampus cleanly encodes new patterns into working and long-term memory." },
+          { name: "03 Error Signal", badge: "Baseline", pct: 75, color: "#4ade80", desc: "Anterior cingulate cortex (ACC) produces a crisp error-related negativity (ERN) signal when outcomes miss expectations." },
+          { name: "04 Execute", badge: "Baseline", pct: 75, color: "#a78bfa", desc: "Dorsolateral prefrontal cortex (dlPFC) maintains working memory, inhibits stale habits, and updates rules flexibly." }
+        ]
+      },
+      thc: {
+        note: "Cannabis (THC): Partial agonist at CB1 cannabinoid receptors (dense in hippocampus, PFC, and cerebellum). Acute use reduces presynaptic glutamate/GABA release, disrupting synaptic timing and LTP. Frequent heavy use in ages 18–24 carries higher risk because prefrontal pruning and myelination continue into the mid-20s. CBD alone does not produce these impairing effects.",
+        items: [
+          { name: "01 Attention", badge: "Lower", pct: 45, color: "#f59e0b", desc: "CB1 activation slows frontoparietal signaling and reaction speed, lowering sustained attention and multi-variable tracking." },
+          { name: "02 Memory", badge: "Much Lower", pct: 28, color: "#ff3b5c", desc: "Disrupts hippocampal theta rhythms and glutamate-mediated LTP—strongly impairing encoding of new working-memory items." },
+          { name: "03 Error Signal", badge: "Blunted", pct: 40, color: "#f59e0b", desc: "Dampens ACC error-related negativity (ERN) amplitude, muting the brain's real-time 'something broke' alert." },
+          { name: "04 Execute", badge: "Lower", pct: 42, color: "#f59e0b", desc: "Weakens dlPFC cognitive flexibility and task-switching; higher doses increase time-distortion and executive fog." }
+        ]
+      },
+      nicotine: {
+        note: "Nicotine: Agonist at nicotinic acetylcholine receptors (nAChRs), boosting acetylcholine, dopamine (nucleus accumbens), and norepinephrine. Produces real acute vigilance gains in non-tolerant users, but rapid receptor desensitization and upregulation drive tolerance—shifting regular users from 'enhancement' to relieving withdrawal dips.",
+        items: [
+          { name: "01 Attention", badge: "Short Boost", pct: 86, color: "#4ade80", desc: "nAChR stimulation releases acetylcholine and norepinephrine, acutely sharpening vigilance, filtering, and reaction speed." },
+          { name: "02 Memory", badge: "Mild / Mixed", pct: 68, color: "#60a5fa", desc: "Modest acute benefit on simple attention-gated encoding, but effects shrink quickly once receptors desensitize." },
+          { name: "03 Error Signal", badge: "Variable", pct: 62, color: "#f59e0b", desc: "Can briefly sharpen error monitoring when alert, then drops below baseline during craving and early withdrawal." },
+          { name: "04 Execute", badge: "Crash Risk", pct: 52, color: "#f59e0b", desc: "Phasic dopamine spikes reinforce habit/craving loops in the striatum, competing with long-term prefrontal goal control." }
+        ]
+      }
+    };
+
+    function selectSubstance(key) {
+      document.querySelectorAll("#substanceControls .chip").forEach(c => {
+        c.classList.toggle("selected", c.dataset.sub === key);
+      });
+      const d = SUBSTANCE_DATA[key];
+      document.getElementById("substanceGrid").innerHTML = d.items.map(item => `
+        <div class="sub-metric">
+          <div class="sub-metric-top">
+            <span class="sub-metric-name">${item.name}</span>
+            <span class="sub-badge" style="color:${item.color};">${item.badge}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${item.pct}%; background:${item.color};"></div>
+          </div>
+          <p>${item.desc}</p>
+        </div>
+      `).join("");
+      document.getElementById("scienceNote").textContent = d.note;
+    }
+
+    const TIMELINE_DATA = {
+      thc: {
+        note: "Based on human PET imaging & cognitive recovery studies of regular cannabis users. Receptor recovery is fastest in the first 30 days; exact timelines vary by dose, potency, age of onset, and sleep.",
+        nodes: [
+          { time: "Days 1–3", title: "Withdrawal Starts", pct: 18, color: "#ff3b5c", desc: "CB1 receptors are still downregulated. Expect irritability, low appetite, sleep disruption, and the start of REM rebound (vivid dreams)." },
+          { time: "Weeks 1–2", title: "CB1 Upregulation", pct: 42, color: "#f59e0b", desc: "CB1 receptor density begins rebounding rapidly. Brain fog starts lifting and mood/sleep stabilize as acute THC clears." },
+          { time: "Day 30", title: "Major Reset", pct: 72, color: "#60a5fa", desc: "PET studies show substantial CB1 recovery by ~4 weeks. Working memory, attention, and hippocampal encoding improve sharply." },
+          { time: "Months 3–6", title: "Clearer Execution", pct: 88, color: "#00d4ff", desc: "Prefrontal (dlPFC) flexibility and ACC error monitoring feel steadier; motivation no longer relies on THC reward spikes." },
+          { time: "Year 1+", title: "New Baseline", pct: 98, color: "#4ade80", desc: "Sober adaptation loops become automatic. Long-term memory consolidation and sleep architecture stabilize." }
+        ]
+      },
+      nicotine: {
+        note: "Based on human nAChR imaging and cessation studies. Physical withdrawal peaks early (days 2–4), while cue-triggered cravings take longer to rewire.",
+        nodes: [
+          { time: "24–72 Hours", title: "Withdrawal Trough", pct: 15, color: "#ff3b5c", desc: "Nicotine clears the system completely. Acute acetylcholine/dopamine dip triggers peak cravings, restlessness, and irritability." },
+          { time: "Weeks 1–2", title: "Physical Ease", pct: 40, color: "#f59e0b", desc: "Acute physical withdrawal fades. Desensitized nicotinic receptors begin resetting toward normal sensitivity." },
+          { time: "Month 1", title: "Receptors Reset", pct: 68, color: "#60a5fa", desc: "nAChR availability largely normalizes. Focus and mood become steadier without needing periodic hits to avoid crashing." },
+          { time: "Months 3–6", title: "Craving Circuits Fade", pct: 86, color: "#00d4ff", desc: "Striatal habit/cue loops weaken significantly. Prefrontal goal control wins out more easily over automatic urges." },
+          { time: "Year 1+", title: "Intrinsic Baseline", pct: 98, color: "#4ade80", desc: "Relapse risk drops steeply. Attention and reward run on steady natural signaling with better sleep and cardiovascular health." }
+        ]
+      }
+    };
+
+    function selectTimeline(key) {
+      document.querySelectorAll("#timelineControls .chip").forEach(c => {
+        c.classList.toggle("selected", c.dataset.tl === key);
+      });
+      const d = TIMELINE_DATA[key];
+      document.getElementById("timelineTrack").innerHTML = d.nodes.map(n => `
+        <div class="tl-node" style="border-top-color:${n.color};">
+          <div class="tl-time" style="color:${n.color};">${n.time}</div>
+          <div class="tl-title">${n.title}</div>
+          <p>${n.desc}</p>
+          <div class="tl-bar">
+            <div class="tl-bar-fill" style="width:${n.pct}%; background:${n.color};"></div>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("timelineNote").textContent = d.note;
+    }
+
+    const XP_STORAGE_KEY = "adapt_xp_v1";
+    const RANKS = ["Rookie", "Observer", "Pattern Reader", "Strategist", "Operator", "Architect"];
+    const DEFAULT_QUESTS = [
+      { id: "q1", title: "Full-Field Scan", desc: "Log 1 bottleneck or friction point from today.", xp: 25 },
+      { id: "q2", title: "Clear-Head Session", desc: "Complete 25 min of deep focus, sober & distraction-free.", xp: 40 },
+      { id: "q3", title: "Error Review", desc: "Catch 1 mistake and name the assumption that broke.", xp: 30 },
+      { id: "q4", title: "Module Synthesis", desc: "Save 1 new winning rule in the Adaptation Engine.", xp: 50 },
+      { id: "q5", title: "Sleep Consolidation", desc: "Get 7+ hours of sleep to lock in hippocampal memory.", xp: 35 },
+      { id: "q6", title: "Resistance Rep", desc: "Skip 1 craving or autopilot habit to strengthen dlPFC control.", xp: 45 }
+    ];
+
+    function getXPState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(XP_STORAGE_KEY) || "null");
+        if (raw && typeof raw.xp === "number") {
+          return {
+            xp: raw.xp,
+            doneIds: raw.doneIds || [],
+            customQuests: raw.customQuests || [],
+            streak: raw.streak || 0,
+            lastActiveDate: raw.lastActiveDate || ""
+          };
+        }
+      } catch {}
+      return { xp: 0, doneIds: [], customQuests: [], streak: 0, lastActiveDate: "" };
+    }
+
+    function updateStreak(s) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (s.lastActiveDate === today) return;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      s.streak = s.lastActiveDate === yesterday ? (s.streak || 0) + 1 : 1;
+      s.lastActiveDate = today;
+    }
+
+    function saveXPState(s) {
+      localStorage.setItem(XP_STORAGE_KEY, JSON.stringify(s));
+      renderXP();
+    }
+
+    function getLevelFromXP(xp) {
+      return Math.floor(xp / 100) + 1;
+    }
+
+    function awardXP(amount) {
+      const s = getXPState();
+      const oldLvl = getLevelFromXP(s.xp);
+      s.xp = Math.max(0, s.xp + amount);
+      if (amount > 0) updateStreak(s);
+      const newLvl = getLevelFromXP(s.xp);
+      saveXPState(s);
+      if (newLvl > oldLvl) {
+        const banner = document.getElementById("levelupBanner");
+        const rank = RANKS[Math.min(newLvl - 1, RANKS.length - 1)];
+        banner.textContent = `LEVEL UP! You reached Level ${newLvl} — ${rank}`;
+        banner.classList.add("show");
+        setTimeout(() => banner.classList.remove("show"), 4500);
+      }
+    }
+
+    function toggleQuest(id, xp) {
+      const s = getXPState();
+      const oldLvl = getLevelFromXP(s.xp);
+      if (s.doneIds.includes(id)) {
+        s.doneIds = s.doneIds.filter(x => x !== id);
+        s.xp = Math.max(0, s.xp - xp);
+      } else {
+        s.doneIds.push(id);
+        s.xp += xp;
+        updateStreak(s);
+      }
+      const newLvl = getLevelFromXP(s.xp);
+      saveXPState(s);
+      if (newLvl > oldLvl) {
+        const banner = document.getElementById("levelupBanner");
+        const rank = RANKS[Math.min(newLvl - 1, RANKS.length - 1)];
+        banner.textContent = `LEVEL UP! You reached Level ${newLvl} — ${rank}`;
+        banner.classList.add("show");
+        setTimeout(() => banner.classList.remove("show"), 4500);
+      }
+    }
+
+    function addCustomQuest() {
+      const input = document.getElementById("customQuestInput");
+      const title = input.value.trim();
+      if (!title) return;
+      const s = getXPState();
+      s.customQuests.push({
+        id: "c_" + Date.now(),
+        title,
+        desc: "Custom daily habit quest.",
+        xp: 30
+      });
+      input.value = "";
+      saveXPState(s);
+    }
+
+    function resetDailyQuests() {
+      const s = getXPState();
+      s.doneIds = [];
+      saveXPState(s);
+    }
+
+    function renderXP() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const intoLvl = s.xp % 100;
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+
+      document.getElementById("xpLevel").textContent = lvl;
+      document.getElementById("xpRank").textContent = rank;
+      document.getElementById("xpProgressText").textContent = `${intoLvl} / 100 XP`;
+      document.getElementById("xpBarFill").style.width = `${intoLvl}%`;
+      document.getElementById("xpTotal").textContent = `${s.xp} XP`;
+      document.getElementById("xpCompletedCount").textContent = `${s.doneIds.length} quest${s.doneIds.length === 1 ? "" : "s"} done today`;
+      document.getElementById("xpStreakPill").textContent = `${s.streak || 0}-Day Streak`;
+
+      const adaptations = getLog().length;
+      const done = s.doneIds;
+      const stats = [
+        { name: "Attention (Full-Field)", val: Math.min(100, 12 + (done.includes("q1") ? 22 : 0) + (done.includes("q2") ? 20 : 0) + adaptations * 8), color: "#00d4ff" },
+        { name: "Memory (Encoding)", val: Math.min(100, 12 + (done.includes("q5") ? 26 : 0) + (done.includes("q4") ? 18 : 0) + adaptations * 8), color: "#60a5fa" },
+        { name: "Error Control (ACC)", val: Math.min(100, 12 + (done.includes("q3") ? 28 : 0) + (done.includes("q6") ? 16 : 0) + adaptations * 7), color: "#f59e0b" },
+        { name: "Execution (dlPFC)", val: Math.min(100, 12 + (done.includes("q4") ? 24 : 0) + (done.includes("q6") ? 22 : 0) + lvl * 4), color: "#4ade80" }
+      ];
+
+      document.getElementById("skillTreeList").innerHTML = stats.map(st => `
+        <div class="skill-row">
+          <div class="skill-row-top">
+            <span>${st.name}</span>
+            <strong>${st.val} / 100</strong>
+          </div>
+          <div class="bar-track" style="margin-bottom:0;">
+            <div class="bar-fill" style="width:${st.val}%; background:${st.color};"></div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("rcStreak").textContent = `${s.streak || 0}D STREAK`;
+      document.getElementById("rcMain").textContent = `LVL ${lvl} • ${rank}`;
+      document.getElementById("rcSub").textContent = `${s.xp} Total XP • ${adaptations} Adaptation${adaptations === 1 ? "" : "s"} Logged`;
+
+      const all = [...DEFAULT_QUESTS, ...s.customQuests];
+      document.getElementById("questGrid").innerHTML = all.map(q => {
+        const done = s.doneIds.includes(q.id);
+        return `
+          <div class="quest-card ${done ? "completed" : ""}" onclick="toggleQuest('${q.id}', ${q.xp})">
+            <div>
+              <h4>${done ? "✓ " : ""}${escapeHtml(q.title)}</h4>
+              <p>${escapeHtml(q.desc)}</p>
+            </div>
+            <div class="quest-xp">${done ? "DONE" : `+${q.xp} XP`}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyRankSummary() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+      const text = `ADAPT // LVL ${lvl} ${rank} | ${s.xp} XP | ${s.streak || 0}-day streak | ${getLog().length} adaptations logged`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const t = document.getElementById("shareToast");
+      t.textContent = "Copied rank summary!";
+      setTimeout(() => (t.textContent = ""), 2500);
+    }
+
+    function downloadRankCard() {
+      const s = getXPState();
+      const lvl = getLevelFromXP(s.xp);
+      const rank = RANKS[Math.min(lvl - 1, RANKS.length - 1)];
+      const adaptations = getLog().length;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 960, 540);
+      grad.addColorStop(0, "#05080f");
+      grad.addColorStop(1, "#0e1d3b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+
+      ctx.strokeStyle = "#00d4ff";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 912, 492);
+
+      ctx.fillStyle = "#00d4ff";
+      ctx.font = "bold 24px -apple-system, sans-serif";
+      ctx.fillText("ADAPT // PLAYER RANK CARD", 64, 90);
+
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "bold 22px -apple-system, sans-serif";
+      ctx.fillText(`${s.streak || 0}-DAY STREAK`, 700, 90);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 72px -apple-system, sans-serif";
+      ctx.fillText(`LVL ${lvl}`, 64, 210);
+
+      ctx.fillStyle = "#60a5fa";
+      ctx.font = "bold 44px -apple-system, sans-serif";
+      ctx.fillText(rank.toUpperCase(), 64, 270);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 28px -apple-system, sans-serif";
+      ctx.fillText(`${s.xp} TOTAL XP   •   ${adaptations} ADAPTATIONS LOGGED`, 64, 345);
+
+      const barX = 64, barY = 400, barW = 832, barH = 26;
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = "#00d4ff";
+      ctx.fillRect(barX, barY, barW * ((s.xp % 100) / 100), barH);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 20px -apple-system, sans-serif";
+      ctx.fillText(`${s.xp % 100} / 100 XP TO NEXT LEVEL`, 64, 466);
+
+      const link = document.createElement("a");
+      link.download = `adapt-rank-lvl${lvl}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      const t = document.getElementById("shareToast");
+      t.textContent = "Downloaded rank card PNG!";
+      setTimeout(() => (t.textContent = ""), 2500);
+    }
+
+    renderPieces();
+    renderLog();
+    goStep(0);
+    selectBrain(0);
+    selectSubstance("baseline");
+    selectTimeline("thc");
+    renderXP();
+  </script>
+</body>
+</html>
