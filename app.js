@@ -62,6 +62,15 @@
     }
   }
 
+  function escapeHTML(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function todayISO() {
     return new Date().toISOString().slice(0, 10);
   }
@@ -259,9 +268,9 @@
     const list = document.getElementById('preview-quests-list');
     if (!list) return;
     list.innerHTML = previewQuests.map(q => `
-      <button type="button" class="quest-row ${q.done ? 'completed' : ''}" data-pq="${q.id}" style="width:100%; text-align:left; cursor:pointer;">
+      <button type="button" class="quest-row ${q.done ? 'completed' : ''}" data-pq="${escapeHTML(q.id)}" style="width:100%; text-align:left; cursor:pointer;">
         <span style="font-size:0.9rem; color:${q.done ? 'var(--success)' : 'var(--text)'}; text-decoration:${q.done ? 'line-through' : 'none'};">
-          ${q.done ? '✓ ' : '○ '}${q.title}
+          ${q.done ? '✓ ' : '○ '}${escapeHTML(q.title)}
         </span>
         <span class="badge ${q.done ? 'badge-success' : ''}">+${q.xp} XP</span>
       </button>
@@ -327,10 +336,10 @@
 
     const body = document.getElementById('onboarding-body');
     if (q.isText) {
-      body.innerHTML = `<textarea id="ob-text-input" class="textarea" placeholder="e.g., Pass all my classes, work out 3x a week, and save $500...">${obAnswers.goal90}</textarea>`;
+      body.innerHTML = `<textarea id="ob-text-input" class="textarea" placeholder="e.g., Pass all my classes, work out 3x a week, and save $500...">${escapeHTML(obAnswers.goal90)}</textarea>`;
     } else {
       body.innerHTML = `<div class="chip-group">${q.options.map(opt => `
-        <button type="button" class="chip ${obAnswers[q.key] === opt ? 'selected' : ''}" data-ob-opt="${opt}">${opt}</button>
+        <button type="button" class="chip ${obAnswers[q.key] === opt ? 'selected' : ''}" data-ob-opt="${escapeHTML(opt)}">${escapeHTML(opt)}</button>
       `).join('')}</div>`;
       body.querySelectorAll('[data-ob-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -429,18 +438,19 @@
 
   function renderQuestRowHTML(q) {
     const cat = state.categories.find(c => c.id === q.category);
+    const displayTitle = state.lowEnergyMode ? `5-min version: ${q.title}` : q.title;
     return `
       <div class="quest-row ${q.completed ? 'completed' : ''}">
         <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
-          <input type="checkbox" data-quest-toggle="${q.id}" ${q.completed ? 'checked disabled' : ''} aria-label="Complete ${q.title}" style="width:20px; height:20px; cursor:pointer;" />
+          <input type="checkbox" data-quest-toggle="${escapeHTML(q.id)}" ${q.completed ? 'checked disabled' : ''} aria-label="Complete ${escapeHTML(q.title)}" style="width:20px; height:20px; cursor:pointer;" />
           <div style="min-width:0;">
-            <div style="font-weight:500; color:${q.completed ? 'var(--success)' : 'var(--text)'}; text-decoration:${q.completed ? 'line-through' : 'none'};">${q.title}</div>
-            <div style="font-size:0.78rem; color:var(--text-3);">${cat ? cat.name : q.category}</div>
+            <div style="font-weight:500; color:${q.completed ? 'var(--success)' : 'var(--text)'}; text-decoration:${q.completed ? 'line-through' : 'none'};">${escapeHTML(displayTitle)}</div>
+            <div style="font-size:0.78rem; color:var(--text-3);">${escapeHTML(cat ? cat.name : q.category)}</div>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="badge ${q.completed ? 'badge-success' : ''}">+${q.xp} XP</span>
-          <button type="button" class="btn btn-ghost btn-sm" data-quest-del="${q.id}" aria-label="Delete quest">×</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quest-del="${escapeHTML(q.id)}" aria-label="Delete quest">×</button>
         </div>
       </div>
     `;
@@ -469,7 +479,7 @@
 
   function renderQuestsTab() {
     const catSelect = document.getElementById('new-quest-category');
-    catSelect.innerHTML = state.categories.filter(c => !c.hidden).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    catSelect.innerHTML = state.categories.filter(c => !c.hidden).map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
     const list = document.getElementById('all-quests-list');
     list.innerHTML = state.quests.length ? state.quests.map(renderQuestRowHTML).join('') : '<p>No quests yet. Add one above!</p>';
     attachQuestListeners(list);
@@ -486,20 +496,20 @@
     lib.innerHTML = state.adaptations.slice().reverse().map(a => `
       <div class="card-subtle">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <span class="badge">${a.category}</span>
-          <span style="font-size:0.78rem; color:var(--text-3);">${a.createdAt}</span>
+          <span class="badge">${escapeHTML(a.category)}</span>
+          <span style="font-size:0.78rem; color:var(--text-3);">${escapeHTML(a.createdAt)}</span>
         </div>
-        <p style="margin:0 0 6px; font-size:0.9rem;"><strong>Observe:</strong> ${a.observe}</p>
-        <p style="margin:0 0 6px; font-size:0.85rem; color:var(--text-2);"><strong>Triggers:</strong> ${(a.triggers || []).join(', ')}</p>
-        <p style="margin:0 0 10px; font-size:0.95rem; color:var(--accent);"><strong>Strategy:</strong> ${a.execute}</p>
+        <p style="margin:0 0 6px; font-size:0.9rem;"><strong>Observe:</strong> ${escapeHTML(a.observe)}</p>
+        <p style="margin:0 0 6px; font-size:0.85rem; color:var(--text-2);"><strong>Triggers:</strong> ${escapeHTML((a.triggers || []).join(', '))}</p>
+        <p style="margin:0 0 10px; font-size:0.95rem; color:var(--accent);"><strong>Strategy:</strong> ${escapeHTML(a.execute)}</p>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <label style="font-size:0.82rem; color:var(--text-2); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span>Did your strategy work?</span>
-            <select class="select" style="min-height:34px; width:auto; flex-shrink:0; padding:4px 8px; font-size:0.82rem;" data-followup-id="${a.id}">
-              ${['I haven\'t tried it yet', 'Yes', 'Partially', 'No'].map(opt => `<option value="${opt}" ${a.followUp === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+            <select class="select" style="min-height:34px; width:auto; flex-shrink:0; padding:4px 8px; font-size:0.82rem;" data-followup-id="${escapeHTML(a.id)}">
+              ${['I haven\'t tried it yet', 'Yes', 'Partially', 'No'].map(opt => `<option value="${escapeHTML(opt)}" ${a.followUp === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('')}
             </select>
           </label>
-          <button type="button" class="btn btn-ghost btn-sm" data-del-adapt="${a.id}">Delete</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-del-adapt="${escapeHTML(a.id)}">Delete</button>
         </div>
       </div>
     `).join('');
@@ -552,7 +562,7 @@
           <circle cx="${cx}" cy="${cy}" r="${r * 0.66}" fill="none" stroke="#1E293B" stroke-width="1"/>
           <circle cx="${cx}" cy="${cy}" r="${r * 0.33}" fill="none" stroke="#1E293B" stroke-width="1"/>
           <polygon points="${poly}" fill="rgba(0, 212, 255, 0.22)" stroke="#00D4FF" stroke-width="2"/>
-          ${pts.map(p => `<text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" fill="#A6B2C5" font-size="11" text-anchor="middle" dominant-baseline="middle">${p.name}</text>`).join('')}
+          ${pts.map(p => `<text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" fill="#A6B2C5" font-size="11" text-anchor="middle" dominant-baseline="middle">${escapeHTML(p.name)}</text>`).join('')}
         </svg>
       `;
     } else {
@@ -574,8 +584,8 @@
     const custEl = document.getElementById('customize-categories-list');
     custEl.innerHTML = state.categories.map((c, idx) => `
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <input type="text" class="input" style="flex:1; min-width:140px;" value="${c.name}" data-cat-rename="${c.id}" aria-label="Rename ${c.name}" />
-        <button type="button" class="btn btn-ghost btn-sm" data-cat-hide="${c.id}">${c.hidden ? 'Show' : 'Hide'}</button>
+        <input type="text" class="input" style="flex:1; min-width:140px;" value="${escapeHTML(c.name)}" data-cat-rename="${escapeHTML(c.id)}" aria-label="Rename ${escapeHTML(c.name)}" />
+        <button type="button" class="btn btn-ghost btn-sm" data-cat-hide="${escapeHTML(c.id)}">${c.hidden ? 'Show' : 'Hide'}</button>
         ${idx > 0 ? `<button type="button" class="btn btn-ghost btn-sm" data-cat-up="${idx}">↑</button>` : ''}
       </div>
     `).join('');
@@ -689,7 +699,16 @@
     renderProgressTab();
     renderLearnTab();
     renderProfileTab();
+    if (window.__adaptSyncUI) window.__adaptSyncUI();
   }
+
+  // Expose shared state bridge so extensions never desync localStorage
+  window.__adaptStore = {
+    getState: () => state,
+    saveState,
+    escapeHTML,
+    renderAll
+  };
 
   // Event Listeners
   document.addEventListener('DOMContentLoaded', () => {
@@ -942,17 +961,9 @@
     });
   }
 
-  const APP_STORAGE_KEY = 'adapt_app_v2';
-  function getState() {
-    try {
-      return JSON.parse(localStorage.getItem(APP_STORAGE_KEY) || '{}');
-    } catch { return {}; }
-  }
-  function setState(s) {
-    try {
-      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(s));
-    } catch { /* ignore */ }
-  }
+  const getState = () => (window.__adaptStore ? window.__adaptStore.getState() : {});
+  const setState = () => { if (window.__adaptStore) window.__adaptStore.saveState(); };
+  const esc = (str) => (window.__adaptStore ? window.__adaptStore.escapeHTML(str) : String(str ?? ''));
 
   // Time-of-day greeting
   function updateGreeting() {
@@ -974,24 +985,17 @@
     const leBtn = document.getElementById('toggle-low-energy-btn');
     const restBtn = document.getElementById('rest-day-btn');
     if (leBtn) {
+      const syncLowEnergyLabel = () => {
+        const s = getState();
+        leBtn.textContent = s.lowEnergyMode ? 'Disable Low Energy' : 'Enable Low Energy';
+      };
+      syncLowEnergyLabel();
       leBtn.addEventListener('click', () => {
         const s = getState();
         s.lowEnergyMode = !s.lowEnergyMode;
         setState(s);
-        leBtn.textContent = s.lowEnergyMode ? 'Disable Low Energy' : 'Enable Low Energy';
-        const pq = document.getElementById('dash-priority-quests');
-        if (pq) {
-          pq.querySelectorAll('.quest-row').forEach(row => {
-            const titleEl = row.querySelector('div > div > div:first-child');
-            if (!titleEl) return;
-            if (s.lowEnergyMode) {
-              if (!titleEl.dataset.orig) titleEl.dataset.orig = titleEl.textContent;
-              titleEl.textContent = `5-min version: ${titleEl.dataset.orig}`;
-            } else if (titleEl.dataset.orig) {
-              titleEl.textContent = titleEl.dataset.orig;
-            }
-          });
-        }
+        syncLowEnergyLabel();
+        if (window.__adaptStore) window.__adaptStore.renderAll();
       });
     }
     if (restBtn) {
@@ -1014,8 +1018,8 @@
       evening: 'What went well today, and what will you do differently tomorrow?'
     };
     panel.innerHTML = `
-      <p style="font-size:0.9rem; margin-bottom:8px;">${prompts[activeCheckin]}</p>
-      <textarea id="checkin-textarea" class="textarea" style="min-height:72px;" placeholder="Write a quick note...">${val}</textarea>
+      <p style="font-size:0.9rem; margin-bottom:8px;">${esc(prompts[activeCheckin])}</p>
+      <textarea id="checkin-textarea" class="textarea" style="min-height:72px;" placeholder="Write a quick note...">${esc(val)}</textarea>
       <button type="button" class="btn btn-secondary btn-sm" id="save-checkin-btn" style="margin-top:8px;">Save Check-In</button>
     `;
     document.getElementById('save-checkin-btn').addEventListener('click', () => {
@@ -1037,14 +1041,19 @@
     el.textContent = `${m}:${sec}`;
   }
 
-  function initFocusTimer() {
+  function updateFocusQuestOptions() {
     const questSel = document.getElementById('focus-quest-link');
-    if (questSel) {
-      const s = getState();
-      const quests = (s.quests || []).filter(q => !q.completed);
-      questSel.innerHTML = '<option value="">None (general focus)</option>' +
-        quests.map(q => `<option value="${q.id}">${q.title}</option>`).join('');
-    }
+    if (!questSel) return;
+    const prev = questSel.value;
+    const s = getState();
+    const quests = (s.quests || []).filter(q => !q.completed);
+    questSel.innerHTML = '<option value="">None (general focus)</option>' +
+      quests.map(q => `<option value="${esc(q.id)}">${esc(q.title)}</option>`).join('');
+    if (prev && quests.some(q => q.id === prev)) questSel.value = prev;
+  }
+
+  function initFocusTimer() {
+    updateFocusQuestOptions();
     document.querySelectorAll('[data-focus-mins]').forEach(btn => {
       btn.addEventListener('click', () => {
         clearInterval(timerInterval);
@@ -1163,10 +1172,10 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div>
-              <p style="margin:0 0 4px; color:var(--text); font-weight:500;">${o.text}</p>
-              <span style="font-size:0.78rem; color:var(--text-3);">${o.sample} · Correlation only, not causation.</span>
+              <p style="margin:0 0 4px; color:var(--text); font-weight:500;">${esc(o.text)}</p>
+              <span style="font-size:0.78rem; color:var(--text-3);">${esc(o.sample)} · Correlation only, not causation.</span>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" data-dismiss-pat="${o.id}">Dismiss</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-dismiss-pat="${esc(o.id)}">Dismiss</button>
           </div>
         </div>
       `).join('')
@@ -1246,6 +1255,17 @@
     renderPatterns();
     renderCharacter();
     initImport();
+
+    const leBtn = document.getElementById('toggle-low-energy-btn');
+    window.__adaptSyncUI = () => {
+      updateFocusQuestOptions();
+      renderPatterns();
+      renderCharacter();
+      if (leBtn) {
+        const s = getState();
+        leBtn.textContent = s.lowEnergyMode ? 'Disable Low Energy' : 'Enable Low Energy';
+      }
+    };
 
     document.querySelectorAll('[data-checkin-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
