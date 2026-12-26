@@ -1,25 +1,44 @@
-# ADAPT // The Rewire Learning Engine
+# ADAPT 3.0 // Character Evolution & Behavioral Growth
 
-An interactive, single-page web app for the **Rewire Loop** (Scan → Isolate Skill Modules → Drop Old Rule → Execute), complete with:
-- **Interactive Brain Map:** Clickable SVG diagram of the 4 brain regions involved in adaptation and goal execution.
-- **Substance Impact Panel:** Evidence-based comparison of Baseline, Cannabis (THC), and Nicotine across the 4 stages.
-- **5-Year Quit Recovery Timeline:** Interactive milestone tracker for Cannabis (THC) and Nicotine.
-- **XP & Level-Up Habit System:** Daily quests, custom quests, daily streak counter, Skill-Tree stats, and a shareable Rank Card (Copy Text + Download PNG).
-- **Adaptation Engine & Log:** 4-step workflow that generates and saves winning rules to `localStorage`.
+A privacy-first, zero-build personal development web app (PWA) powered by a 4-stage **Adaptation Engine** (`Observe` → `Understand` → `Adapt` → `Execute`), an evolving 3D character, and local-only data storage.
+
+Live demo: https://adambschaefer-dev.github.io/metavision-app/
+
+## Key Features
+- **3D Character Evolution:** Interactive character avatar (`js/avatar3d.js`) with a WebGL-disabled 2.5D fallback and optional camera-assisted avatar preview (`js/cameraAvatar.js`).
+- **4-Stage Adaptation Engine:** Turn setbacks into actionable "When-Then" strategies and build a searchable strategy library.
+- **Six Development Areas:** Track growth across customizable categories (*Mind*, *Body*, *Discipline*, *Emotional Growth*, *Finances*, *Purpose*) with a radar chart.
+- **Daily Quests, Focus Timer & Check-ins:** Time-budgeted quests (`5m`–`60m`), Low Energy Mode, Rest Days, distraction logging, and a 90-day map.
+- **Patterns & Experiments:** Sample-size-backed personal pattern recognition and goal-matched behavioral experiments.
+- **21 Interactive Lessons:** Evidence-informed modules with verified primary/official health sources.
+- **Shareable Progress Cards & Backups:** PNG card export, schema-validated JSON import/export, and automatic pre-import recovery snapshots.
+- **Offline-Ready PWA:** Network-first, scope-isolated service worker (`sw.js`).
 
 ## How to Run Locally
 
-No build step or dependencies required—everything lives in `index.html`.
+No build step required — serve the directory with any static HTTP server (ES modules require HTTP rather than `file://`):
 
-**Option 1 (Recommended — local server):**
 ```bash
 python3 -m http.server 8765
 ```
+
 Then open `http://localhost:8765` in your browser.
 
-**Option 2 (Direct file):**
-Just double-click `index.html` or open it directly in any browser / editor (VS Code Live Server works great too).
+## Project Structure
+- `index.html`, `styles.css`, `sw.js`, `manifest.webmanifest` — App shell, styling, and PWA config.
+- `js/main.js`, `js/store.js`, `js/utils.js` — App controller, centralized `localStorage` state store, and shared utilities.
+- `js/avatar3d.js`, `js/cameraAvatar.js` — 3D/2.5D avatar renderer and camera preview.
+- `js/components/` — Adaptation Engine, Focus Timer, Patterns, Experiments, Radar, 90-Day Map, Replay, and Share Card modules.
+- `js/data/` — Goal catalog, experiments, lessons, and educational sources.
+- `tests/` & `scripts/check_links.py` — Automated Playwright test suite and source link checker.
 
-## Files
-- `index.html` — Complete HTML, CSS, and JavaScript app (persists user progress in `localStorage`).
-- `README.md` — Project overview and setup instructions.
+## Running Checks
+```bash
+# Automated Playwright QA suite (requires pytest + playwright)
+pytest -v tests/
+
+# Verify educational source links
+python3 scripts/check_links.py
+```
+
+See [QA_REPORT.md](QA_REPORT.md) for the latest test results and [ADAPT_PROGRESS.md](ADAPT_PROGRESS.md) for development notes.
