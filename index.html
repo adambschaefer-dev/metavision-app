@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADAPT // Personal Development &amp; Habit Progression</title>
-  <meta name="description" content="Turn setbacks into strategies, build better habits, and track your progress across the areas of life you actually care about." />
-  <meta property="og:title" content="ADAPT // Become who you know you could be." />
-  <meta property="og:description" content="Learn from what went wrong. Build a better response. See yourself improve." />
+  <title>ADAPT 3.0 // Character Evolution &amp; Behavioral Growth</title>
+  <meta name="description" content="Understand yourself, learn from setbacks, evolve your 3D character, and build habits across every goal that matters to you." />
+  <meta property="og:title" content="ADAPT 3.0 // Become who you know you could be." />
+  <meta property="og:description" content="Turn setbacks into strategies, build better habits, and visualize your progress as an evolving character." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adambschaefer-dev.github.io/metavision-app/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#070A10" />
   <link rel="canonical" href="https://adambschaefer-dev.github.io/metavision-app/" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
 
   <!-- Top Navigation -->
   <header class="top-nav">
@@ -32,159 +34,142 @@
           <circle cx="47" cy="18" r="4" fill="#6366F1"/>
         </svg>
         <span>ADAPT</span>
+        <span class="brand-tag">3.0</span>
       </a>
 
-      <!-- Landing Nav Links -->
+      <!-- Landing Navigation -->
       <nav class="nav-links" id="landing-nav-links" aria-label="Primary">
         <a href="#problems" class="nav-link">Why ADAPT</a>
-        <a href="#try-adapt" class="nav-link">The Process</a>
+        <a href="#try-adapt" class="nav-link">The Engine</a>
         <a href="#categories" class="nav-link">Categories</a>
-        <a href="#ranks" class="nav-link">Progression</a>
+        <a href="#ranks" class="nav-link">Evolution</a>
         <a href="#faq" class="nav-link">FAQ</a>
-        <button type="button" class="nav-link" data-route="learn">Learn</button>
+        <button type="button" class="nav-link" data-open-tab="learn">Learn</button>
       </nav>
 
-      <!-- App Nav Links (Desktop) -->
+      <!-- App Desktop Primary Navigation -->
       <nav class="nav-links hidden" id="app-nav-links" aria-label="Application">
         <button type="button" class="nav-link" data-app-tab="home">Home</button>
         <button type="button" class="nav-link" data-app-tab="quests">Quests</button>
         <button type="button" class="nav-link" data-app-tab="adapt">Adapt</button>
-        <button type="button" class="nav-link" data-app-tab="focus">Focus</button>
-        <button type="button" class="nav-link" data-app-tab="patterns">Patterns</button>
         <button type="button" class="nav-link" data-app-tab="character">Character</button>
         <button type="button" class="nav-link" data-app-tab="progress">Progress</button>
-        <button type="button" class="nav-link" data-app-tab="learn">Learn</button>
         <button type="button" class="nav-link" data-app-tab="profile">Profile</button>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="nav-back-landing-btn" style="display:none;">Landing</button>
+        <span id="demo-mode-pill" class="badge badge-achievement hidden">Demo Mode</span>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="nav-back-landing-btn">Landing</button>
         <button type="button" class="btn btn-primary btn-sm" id="nav-start-btn">Start for Free</button>
       </div>
     </div>
   </header>
 
+  <!-- Secondary App Sub-Navigation Strip (Character, Patterns, Lab, Focus, Map, Learn) -->
+  <div class="app-subnav hidden" id="app-subnav">
+    <div class="container app-subnav-scroll" role="navigation" aria-label="Tools and modules">
+      <button type="button" class="subnav-pill" data-app-tab="home">Home HQ</button>
+      <button type="button" class="subnav-pill" data-app-tab="character">3D Character</button>
+      <button type="button" class="subnav-pill" data-app-tab="adapt">Adaptation Engine</button>
+      <button type="button" class="subnav-pill" data-app-tab="patterns">My Patterns</button>
+      <button type="button" class="subnav-pill" data-app-tab="experiments">Experiment Lab</button>
+      <button type="button" class="subnav-pill" data-app-tab="focus">Focus Timer</button>
+      <button type="button" class="subnav-pill" data-app-tab="map90">90-Day Map</button>
+      <button type="button" class="subnav-pill" data-app-tab="learn">Learn</button>
+    </div>
+  </div>
+
   <main id="main-content">
     <!-- ==================== LANDING PAGE ==================== -->
     <div id="landing-view">
-      <!-- 1. Hero + Interactive Dashboard Preview -->
+      <!-- 1. Hero -->
       <section class="hero" id="top">
+        <svg class="hero-puzzle-bg" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+          <rect x="20" y="20" width="90" height="90" rx="18" stroke="#00D4FF" stroke-width="4"/>
+          <rect x="130" y="20" width="90" height="90" rx="18" stroke="#6366F1" stroke-width="4"/>
+          <rect x="20" y="130" width="90" height="90" rx="18" stroke="#34D399" stroke-width="4"/>
+          <rect x="130" y="130" width="90" height="90" rx="18" stroke="#FBBF24" stroke-width="4"/>
+        </svg>
         <div class="container hero-grid">
           <div>
-            <span class="badge" style="margin-bottom:14px;">Adaptability is a trainable skill</span>
+            <span class="badge" style="margin-bottom:14px;">ADAPT 3.0 · Character Evolution</span>
             <h1>Become who you know you could be.</h1>
             <p class="hero-lead">
-              Turn setbacks into strategies, build better habits and track your progress across the areas of life you actually care about.
+              Turn setbacks into strategies, build better habits and track your progress across every area of life you actually care about—with an evolving 3D character powered by real-life action.
             </p>
             <div class="hero-cta">
-              <button type="button" class="btn btn-primary" id="hero-start-btn">Start for Free</button>
-              <button type="button" class="btn btn-secondary" id="hero-demo-btn">Try a Demo</button>
+              <button type="button" class="btn btn-primary btn-lg" id="hero-start-btn">Start for Free</button>
+              <button type="button" class="btn btn-secondary btn-lg" id="hero-demo-btn">Try a Demo</button>
             </div>
-            <p class="microcopy">No credit card required. Start with one goal.</p>
+            <p class="muted" style="margin:0; font-size:0.84rem;">No credit card required. Choose multiple goals and customize your daily pace. Data stays local on your device.</p>
           </div>
 
-          <!-- Working Interactive Dashboard Preview -->
-          <div class="preview-shell" aria-label="Interactive dashboard preview">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <!-- Isolated Live Demo Preview (0 XP start, matches Demo Mode) -->
+          <div class="card-elevated" aria-label="Interactive demo preview">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
               <div>
-                <div style="font-size:0.75rem; color:var(--accent); font-weight:700; letter-spacing:0.06em;">DEMO PREVIEW · SAMPLE DATA</div>
-                <div style="font-family:var(--font-display); font-weight:700; font-size:1.1rem;" id="preview-rank-label">Level 1 · Rookie</div>
+                <div class="eyebrow" style="margin:0;">DEMO PREVIEW · SAMPLE DATA</div>
+                <div id="preview-rank-label" style="font-family:var(--font-display); font-weight:700; font-size:1.15rem;">Level 1 · Rookie</div>
               </div>
               <span class="badge badge-achievement" id="preview-xp-badge">0 / 100 XP</span>
             </div>
-            <div class="xp-bar-track" style="margin-bottom:16px;">
+            <div class="xp-bar-track" style="margin-bottom:14px;">
               <div class="xp-bar-fill" id="preview-xp-bar" style="width:0%;"></div>
             </div>
-            <div style="font-size:0.8rem; font-weight:600; color:var(--text-2); margin-bottom:8px;">TODAY'S PRIORITY QUESTS (CLICK TO TEST)</div>
-            <div style="display:flex; flex-direction:column; gap:8px;" id="preview-quests-list">
-              <!-- Populated by JS -->
-            </div>
+            <div class="muted" style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; margin-bottom:8px;">CLICK A SAMPLE QUEST TO TEST XP &amp; PUZZLE REWARD</div>
+            <div id="preview-quests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div id="preview-puzzle-reward" class="card-subtle hidden" style="margin-top:12px; border-color:var(--achievement); font-size:0.82rem;"></div>
             <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-size:0.8rem; color:var(--text-2);">Hit a setback? Turn it into a rule.</span>
-              <button type="button" class="btn btn-secondary btn-sm" id="preview-adapt-jump">Open Adaptation Engine</button>
+              <span class="muted" style="font-size:0.8rem;">Isolated demo — never mixes with real saves.</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="preview-reset-btn">Reset Demo</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. Relatable Problems Young Adults Experience -->
+      <!-- 2. Relatable Problems -->
       <section class="section" id="problems">
         <div class="container">
           <div class="section-header">
-            <div class="section-eyebrow">Built for real life</div>
-            <h2>Learn from what went wrong. Build a better response. See yourself improve.</h2>
-            <p>Most productivity apps assume you'll never miss a day. ADAPT is built for what happens when you do.</p>
+            <div class="eyebrow">Built for real life</div>
+            <h2>I know what I need to do. Why do I keep struggling to do it?</h2>
+            <p>Most apps punish you for missing a day. ADAPT helps you understand what got in the way, adapt the plan, and keep your progress.</p>
           </div>
           <div class="grid-3">
-            <article class="card">
-              <span class="badge" style="margin-bottom:10px;">Students</span>
-              <h3>Stuck in the procrastination loop</h3>
-              <p>You plan to study for an hour, end up scrolling, and feel behind. ADAPT helps you spot the trigger and build a concrete "when-then" reset.</p>
-            </article>
-            <article class="card">
-              <span class="badge badge-secondary" style="margin-bottom:10px;">Consistency</span>
-              <h3>Starting strong, fading by Thursday</h3>
-              <p>You don't lose your progress when you miss a day. ADAPT never subtracts XP—it rewards you for coming back and adjusting your plan.</p>
-            </article>
-            <article class="card">
-              <span class="badge badge-success" style="margin-bottom:10px;">Rebuilding Routines</span>
-              <h3>Recovering after a setback</h3>
-              <p>Whether it's sleep, screen time, or a skipped workout, turn a rough week into a small, realistic 5-to-15 minute comeback quest.</p>
-            </article>
-            <article class="card">
-              <span class="badge badge-achievement" style="margin-bottom:10px;">Athletes</span>
-              <h3>Training habits under pressure</h3>
-              <p>Track body, recovery, and discipline quests alongside post-session adaptations so your training stays consistent even when energy is low.</p>
-            </article>
-            <article class="card">
-              <span class="badge" style="margin-bottom:10px;">Gamers</span>
-              <h3>Applying strategic thinking to life</h3>
-              <p>Treat life like a progression system: earn XP, unlock ranks from Rookie to Master Adapter, and collect puzzle-piece strategies that work.</p>
-            </article>
-            <article class="card">
-              <span class="badge badge-secondary" style="margin-bottom:10px;">Overwhelmed?</span>
-              <h3>One clear next move</h3>
-              <p>No cluttered dashboards or 40-tab spreadsheets. Open ADAPT and know your top three quests in under five seconds.</p>
-            </article>
+            <article class="card"><span class="badge" style="margin-bottom:8px;">Studying</span><h3>Scrolling instead of studying</h3><p>Spot the trigger (phone proximity, fatigue, vague plan) and lock a concrete when-then reset in under a minute.</p></article>
+            <article class="card"><span class="badge badge-success" style="margin-bottom:8px;">Fitness</span><h3>Missing the gym after a long day</h3><p>Use Low Energy Mode to swap a 45-minute session for a realistic 5-minute comeback without losing your progress.</p></article>
+            <article class="card"><span class="badge badge-achievement" style="margin-bottom:8px;">Money</span><h3>Overspending when stressed</h3><p>Test a 24-hour purchase pause in the Experiment Lab and spot impulse triggers in My Patterns.</p></article>
+            <article class="card"><span class="badge badge-secondary" style="margin-bottom:8px;">Consistency</span><h3>Starting strong, fading by Thursday</h3><p>ADAPT never deletes XP for missed days—you earn recognition for returning and revising strategies.</p></article>
+            <article class="card"><span class="badge" style="margin-bottom:8px;">Focus</span><h3>Hard to concentrate on exams</h3><p>Pair a circular fullscreen Focus Timer with quick distraction logs to build real attention stamina.</p></article>
+            <article class="card"><span class="badge badge-pink" style="margin-bottom:8px;">Rebuilding</span><h3>Starting over after a setback</h3><p>Turn rough weeks into data with a 90-Day Progression Map and Look How Far You've Come replay.</p></article>
           </div>
         </div>
       </section>
 
-      <!-- 3. Working Example of the ADAPT Process -->
+      <!-- 3. Working Example of the Adaptation Engine -->
       <section class="section" id="try-adapt">
         <div class="container">
           <div class="section-header">
-            <div class="section-eyebrow">Signature Feature</div>
-            <h2>The 4-Step Adaptation Engine</h2>
-            <p>Try an example right now—no account required. Edit the response and see how ADAPT turns a setback into a reusable strategy.</p>
+            <div class="eyebrow">Signature Feature</div>
+            <h2>Try the 4-Stage Adaptation Engine</h2>
+            <p>Edit this real-world study example—no account required.</p>
           </div>
-          <div class="card">
+          <div class="card-elevated">
             <div class="grid-2" style="gap:24px;">
-              <div>
-                <div style="display:flex; flex-direction:column; gap:12px;">
-                  <div class="card-subtle">
-                    <div style="font-size:0.75rem; font-weight:700; color:var(--accent);">STEP 1 — OBSERVE ("What happened?")</div>
-                    <p style="margin:4px 0 0; color:var(--text);">I planned to study for an hour but spent the evening scrolling on my phone.</p>
-                  </div>
-                  <div class="card-subtle">
-                    <div style="font-size:0.75rem; font-weight:700; color:var(--secondary);">STEP 2 — UNDERSTAND ("What contributed to it?")</div>
-                    <p style="margin:4px 0 0; color:var(--text);">Trigger: <strong>Environment &amp; Distraction</strong> — My phone was beside me and I had no starting plan.</p>
-                  </div>
-                  <div class="card-subtle">
-                    <div style="font-size:0.75rem; font-weight:700; color:var(--success);">STEP 3 — ADAPT ("What could you change next time?")</div>
-                    <p style="margin:4px 0 0; color:var(--text);">Put my phone across the room before sitting down.</p>
-                  </div>
-                </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="card-subtle"><div class="eyebrow" style="margin:0;">1. OBSERVE</div><p style="margin:4px 0 0; color:var(--text);">I planned to study for an hour but spent the evening scrolling on my phone.</p></div>
+                <div class="card-subtle"><div class="eyebrow" style="margin:0; color:var(--secondary-light);">2. UNDERSTAND</div><p style="margin:4px 0 0; color:var(--text);">Factors: <strong>Environment &amp; Distraction</strong> — phone was right beside me with no starting plan.</p></div>
+                <div class="card-subtle"><div class="eyebrow" style="margin:0; color:var(--success);">3. ADAPT</div><p style="margin:4px 0 0; color:var(--text);">Place my phone across the room and start with ten minutes.</p></div>
               </div>
-              <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+              <div style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
                 <div>
-                  <div style="font-size:0.75rem; font-weight:700; color:var(--achievement); margin-bottom:8px;">STEP 4 — EXECUTE (Editable Strategy)</div>
+                  <div class="eyebrow" style="color:var(--achievement);">4. EXECUTE (EDITABLE WHEN-THEN PLAN)</div>
                   <label class="label" for="landing-example-intention">Your Implementation Intention</label>
-                  <textarea id="landing-example-intention" class="textarea">When I sit down to study, I will put my phone across the room and complete one 25-minute study session.</textarea>
+                  <textarea id="landing-example-intention" class="textarea">When I sit down to study, I will place my phone across the room and work for ten minutes.</textarea>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-                  <button type="button" class="btn btn-primary" id="landing-save-example-btn">Save Strategy &amp; Try App</button>
-                  <span style="font-size:0.85rem; color:var(--text-2);">Saves locally as your first puzzle piece.</span>
+                  <button type="button" class="btn btn-primary" id="landing-save-example-btn">Save Strategy &amp; Open Engine</button>
+                  <span class="muted" style="font-size:0.8rem;">Saves locally as 1 puzzle piece (no duplicates).</span>
                 </div>
               </div>
             </div>
@@ -192,97 +177,82 @@
         </div>
       </section>
 
-      <!-- 4. Personal Development Categories -->
+      <!-- 4. Categories -->
       <section class="section" id="categories">
         <div class="container">
           <div class="section-header">
-            <div class="section-eyebrow">Six Core Areas</div>
-            <h2>Build a balanced character—on your terms</h2>
-            <p>Track recorded activities across six customizable categories. Rename, hide, or reorder them anytime inside your dashboard.</p>
+            <div class="eyebrow">Six Development Areas</div>
+            <h2>Build a balanced character across what matters to you</h2>
+            <p>Rename, hide, or reorder any category inside Progress.</p>
           </div>
           <div class="grid-3">
-            <div class="card-subtle"><h3>1. Mind</h3><p>Focus, learning, memory practice, and attention.</p></div>
-            <div class="card-subtle"><h3>2. Body</h3><p>Exercise, movement, nutrition, and sleep habits.</p></div>
-            <div class="card-subtle"><h3>3. Discipline</h3><p>Consistency, routines, and follow-through.</p></div>
-            <div class="card-subtle"><h3>4. Emotional Growth</h3><p>Reflection, emotional awareness, and coping skills.</p></div>
-            <div class="card-subtle"><h3>5. Finances</h3><p>Budgeting, saving, income development, and debt habits.</p></div>
-            <div class="card-subtle"><h3>6. Purpose</h3><p>Values, spirituality, relationships, and meaningful goals.</p></div>
+            <div class="card-subtle"><h3>Mind</h3><p class="muted" style="margin:0;">Focus, learning, reading, memory practice, critical thinking.</p></div>
+            <div class="card-subtle"><h3>Body</h3><p class="muted" style="margin:0;">Exercise, movement, sleep habits, nutrition routines.</p></div>
+            <div class="card-subtle"><h3>Discipline</h3><p class="muted" style="margin:0;">Consistency, time management, follow-through, routines.</p></div>
+            <div class="card-subtle"><h3>Emotional Growth</h3><p class="muted" style="margin:0;">Awareness, reflection, coping skills, communication.</p></div>
+            <div class="card-subtle"><h3>Finances</h3><p class="muted" style="margin:0;">Budgeting, saving, debt habits, career income skills.</p></div>
+            <div class="card-subtle"><h3>Purpose</h3><p class="muted" style="margin:0;">Values, relationships, spirituality, meaningful goals.</p></div>
           </div>
         </div>
       </section>
 
-      <!-- 5. Character Progression & Achievements -->
+      <!-- 5. Ranks & Character Evolution -->
       <section class="section" id="ranks">
         <div class="container">
           <div class="section-header">
-            <div class="section-eyebrow">Progression System</div>
-            <h2>Level up without guilt or artificial urgency</h2>
-            <p>Earn XP for completing quests, reflecting honestly, and returning after setbacks. You can even toggle gamification off anytime.</p>
+            <div class="eyebrow">Character Evolution</div>
+            <h2>Progress you can actually see</h2>
+            <p>Unlock outfits, equipment, lighting auras, poses, and environments through real actions—never punishing missed days or altering body shape as a reward.</p>
           </div>
           <div class="grid-3">
-            <div class="card-subtle"><span class="badge">Level 1–4</span><h3 style="margin-top:8px;">Rookie</h3><p>Building your first daily quests and learning the loop.</p></div>
-            <div class="card-subtle"><span class="badge badge-secondary">Level 5–9</span><h3 style="margin-top:8px;">Challenger</h3><p>Turning recurring friction into repeatable strategies.</p></div>
-            <div class="card-subtle"><span class="badge badge-success">Level 10–19</span><h3 style="margin-top:8px;">Strategist</h3><p>Testing and refining rules across multiple life areas.</p></div>
-            <div class="card-subtle"><span class="badge badge-achievement">Level 20–34</span><h3 style="margin-top:8px;">Specialist</h3><p>Consistent execution with a growing puzzle library.</p></div>
-            <div class="card-subtle"><span class="badge">Level 35–49</span><h3 style="margin-top:8px;">Elite</h3><p>High self-awareness and resilient recovery habits.</p></div>
-            <div class="card-subtle"><span class="badge badge-achievement">Level 50+</span><h3 style="margin-top:8px;">Master Adapter</h3><p>Long-term mastery of deliberate adaptation.</p></div>
+            <div class="card-subtle"><span class="badge">Lvl 1–4</span><h3 style="margin-top:8px;">Rookie</h3><p class="muted" style="margin:0;">First quests, first strategy, first equipped gear.</p></div>
+            <div class="card-subtle"><span class="badge badge-success">Lvl 5–9</span><h3 style="margin-top:8px;">Challenger</h3><p class="muted" style="margin:0;">Turning recurring friction into repeatable plans.</p></div>
+            <div class="card-subtle"><span class="badge">Lvl 10–19</span><h3 style="margin-top:8px;">Strategist</h3><p class="muted" style="margin:0;">Testing experiments across multiple goals.</p></div>
+            <div class="card-subtle"><span class="badge badge-secondary">Lvl 20–34</span><h3 style="margin-top:8px;">Specialist</h3><p class="muted" style="margin:0;">Refined systems and deep strategy library.</p></div>
+            <div class="card-subtle"><span class="badge badge-pink">Lvl 35–49</span><h3 style="margin-top:8px;">Elite</h3><p class="muted" style="margin:0;">Resilient recovery and high self-awareness.</p></div>
+            <div class="card-subtle"><span class="badge badge-achievement">Lvl 50+</span><h3 style="margin-top:8px;">Master Adapter</h3><p class="muted" style="margin:0;">Long-term mastery of deliberate adaptation.</p></div>
           </div>
         </div>
       </section>
 
-      <!-- 6. Credible Psychology Explanation -->
+      <!-- 6. Psychology -->
       <section class="section" id="psychology">
         <div class="container">
-          <div class="card">
-            <div class="section-eyebrow">Evidence-Informed Design</div>
-            <h2>Why "When-Then" planning works</h2>
-            <p style="max-width:720px;">
-              ADAPT is built around <strong>implementation intentions</strong> ("When situation X happens, I will do Y") and <strong>self-monitoring</strong>—practical behavioral psychology tools shown to help people bridge the gap between intending to act and actually following through.
+          <div class="card-elevated">
+            <div class="eyebrow">Evidence-Informed Design</div>
+            <h2>Grounded in practical behavioral psychology</h2>
+            <p style="max-width:740px;">
+              ADAPT draws on <strong>implementation intentions</strong> (when-then plans), <strong>affect labeling</strong>, <strong>habit cue design</strong>, and <strong>self-monitoring</strong>—backed by 24 verified peer-reviewed and public-health references inside the Learn Library.
             </p>
-            <p style="max-width:720px; margin-bottom:16px;">
-              ADAPT is an educational self-reflection and habit-tracking tool. It is not a medical device, clinical assessment, or addiction treatment.
+            <p class="muted" style="max-width:740px; margin-bottom:14px;">
+              ADAPT is an educational self-reflection tool. It is not a medical device, clinical assessment, diagnosis, or addiction treatment.
             </p>
-            <button type="button" class="btn btn-secondary btn-sm" data-route="learn">Explore the Learn Library</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-open-tab="learn">Browse 21 Interactive Lessons</button>
           </div>
         </div>
       </section>
 
-      <!-- 7. Frequently Asked Questions -->
+      <!-- 7. FAQ -->
       <section class="section" id="faq">
         <div class="container">
-          <div class="section-header">
-            <div class="section-eyebrow">FAQ</div>
-            <h2>Common questions</h2>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:12px; max-width:760px;">
-            <details class="faq-item">
-              <summary>Do I need to create an account or pay to use ADAPT?</summary>
-              <p>No. Guest mode is completely free and works immediately in your browser. Your data is saved locally on your device.</p>
-            </details>
-            <details class="faq-item">
-              <summary>What happens if I miss a day?</summary>
-              <p>Nothing bad. ADAPT never subtracts XP or punishes you for missing a day. Streaks are optional, and you actually earn bonus recognition for returning after a setback.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Is my journal or reflection data sent anywhere?</summary>
-              <p>No. Everything you write stays in your browser's local storage. You can export or delete all your data anytime from your Profile.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Can I turn off XP, levels, and streaks?</summary>
-              <p>Yes. You can disable gamification in your Profile settings if you prefer a calm, minimal tracker.</p>
-            </details>
+          <div class="section-header"><div class="eyebrow">FAQ</div><h2>Common questions</h2></div>
+          <div style="display:flex; flex-direction:column; gap:10px; max-width:780px;">
+            <details class="faq-item"><summary>Can I work on multiple goals at once?</summary><p>Yes. Select as many goals as matter to you in onboarding and choose one primary focus. ADAPT keeps daily priorities to three so you never get overwhelmed.</p></details>
+            <details class="faq-item"><summary>Do I need an account or credit card?</summary><p>No. ADAPT 3.0 is completely free with local-first guest mode. All reflections, quests, and avatar settings stay inside your browser.</p></details>
+            <details class="faq-item"><summary>What happens if I miss a day or take a break?</summary><p>You keep all accumulated XP, badges, and avatar items. Returning after a break actually awards comeback recognition.</p></details>
+            <details class="faq-item"><summary>Will updating wipe my older ADAPT 2.0 progress?</summary><p>No. Existing progress from v1 and v2 migrates automatically and non-destructively into ADAPT 3.0.</p></details>
           </div>
         </div>
       </section>
 
-      <!-- 8. Final Call to Action -->
+      <!-- 8. Final CTA -->
       <section class="section">
         <div class="container" style="text-align:center; max-width:640px;">
-          <h2>Start with one goal today.</h2>
-          <p>Take 60 seconds to set up your starter quests, or jump straight into an Adaptation Cycle.</p>
+          <h2>Start building your next chapter today.</h2>
+          <p>Take 60 seconds to pick your goals and launch your evolving character.</p>
           <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="final-start-btn">Start for Free</button>
-            <button type="button" class="btn btn-secondary" id="final-demo-btn">Try a Demo</button>
+            <button type="button" class="btn btn-primary btn-lg" id="final-start-btn">Start for Free</button>
+            <button type="button" class="btn btn-secondary btn-lg" id="final-demo-btn">Try a Demo</button>
           </div>
         </div>
       </section>
@@ -291,503 +261,24 @@
     <!-- ==================== APP SHELL ==================== -->
     <div id="app-view" class="app-main hidden">
       <div class="container">
-        <!-- HOME / DASHBOARD -->
-        <section id="tab-home" class="app-tab">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
-            <div>
-              <h1 style="font-size:clamp(1.5rem, 3vw, 2rem); margin-bottom:4px;" id="dash-greeting">Welcome.</h1>
-              <p style="margin:0;" id="dash-focus-line">Current focus: Building consistency</p>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-ghost btn-sm" id="open-tour-btn">? Quick Tour</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-app-tab="focus">Focus Timer</button>
-              <button type="button" class="btn btn-primary btn-sm" id="dash-adapt-cta">+ Run Adaptation Cycle</button>
-            </div>
-          </div>
-
-          <!-- Low Energy Mode & Rest Day -->
-          <div class="low-energy-banner" style="margin-bottom:16px;">
-            <div>
-              <strong style="font-size:0.9rem;">Low Energy Mode</strong>
-              <span style="font-size:0.82rem; color:var(--text-2); margin-left:6px;">Shrinks today's quests to 5-minute versions—no penalties.</span>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-ghost btn-sm" id="toggle-low-energy-btn">Enable Low Energy</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="rest-day-btn">Take Rest Day</button>
-            </div>
-          </div>
-
-          <!-- Level & XP Card -->
-          <div class="card" id="dash-gamification-card" style="margin-bottom:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-              <div>
-                <span class="badge" id="dash-rank-badge">Rookie</span>
-                <span style="font-family:var(--font-display); font-weight:700; font-size:1.15rem; margin-left:8px;" id="dash-level-text">Level 1</span>
-              </div>
-              <div style="font-size:0.9rem; font-weight:600; color:var(--accent);" id="dash-xp-text">0 / 100 XP</div>
-            </div>
-            <div class="xp-bar-track">
-              <div class="xp-bar-fill" id="dash-xp-bar" style="width:0%;"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:0.85rem; color:var(--text-2); flex-wrap:wrap; gap:8px;">
-              <span id="dash-today-progress">Today: 0 / 3 priority quests</span>
-              <span id="dash-streak-text">Optional streak: 0 days</span>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <!-- Priority Quests -->
-            <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                <h2 style="font-size:1.15rem; margin:0;">Today's 3 Priority Quests</h2>
-                <button type="button" class="btn btn-ghost btn-sm" data-app-tab="quests">All Quests</button>
-              </div>
-              <div id="dash-priority-quests" style="display:flex; flex-direction:column; gap:10px;"></div>
-            </div>
-
-            <!-- Weekly Activity Chart -->
-            <div class="card">
-              <h2 style="font-size:1.15rem; margin-bottom:14px;">Weekly Activity (Last 7 Days)</h2>
-              <div id="dash-weekly-chart" style="display:flex; align-items:flex-end; justify-content:space-between; gap:8px; height:140px; padding-top:12px;"></div>
-            </div>
-          </div>
-
-          <div class="grid-2" style="margin-top:20px;">
-            <!-- Personal Goals & Challenges -->
-            <div class="card">
-              <h2 style="font-size:1.15rem; margin-bottom:10px;">90-Day Goal &amp; Weekly Challenge</h2>
-              <p id="dash-90day-goal" style="color:var(--text); font-weight:500;">Set your 90-day goal in Profile or Onboarding.</p>
-              <div class="card-subtle" id="dash-weekly-challenge" style="margin-top:12px;"></div>
-            </div>
-
-            <!-- Recent Achievements & Reflection -->
-            <div class="card">
-              <h2 style="font-size:1.15rem; margin-bottom:10px;">Weekly Reflection &amp; Recent Badges</h2>
-              <div id="dash-recent-badges" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
-              <label class="label" for="dash-weekly-reflection">Quick Weekly Reflection</label>
-              <textarea id="dash-weekly-reflection" class="textarea" style="min-height:76px;" placeholder="What worked this week? What will you adjust next week?"></textarea>
-              <button type="button" class="btn btn-secondary btn-sm" id="save-reflection-btn" style="margin-top:8px;">Save Reflection</button>
-            </div>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- FOCUS TIMER TAB -->
-        <section id="tab-focus" class="app-tab hidden">
-          <div style="margin-bottom:20px;">
-            <h1 style="font-size:1.75rem; margin:0;">Focus Timer</h1>
-            <p style="margin:4px 0 0;">Track real focus sessions, link them to a quest, and log distractions to My Patterns.</p>
-          </div>
-          <div class="card" style="max-width:560px;">
-            <div class="chip-group" id="focus-presets" style="justify-content:center; margin-bottom:12px;">
-              <button type="button" class="chip" data-focus-mins="5">5m</button>
-              <button type="button" class="chip" data-focus-mins="15">15m</button>
-              <button type="button" class="chip selected" data-focus-mins="25">25m</button>
-              <button type="button" class="chip" data-focus-mins="45">45m</button>
-            </div>
-            <div class="timer-display" id="focus-timer-display">25:00</div>
-            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-              <button type="button" class="btn btn-primary" id="focus-start-btn">Start</button>
-              <button type="button" class="btn btn-secondary" id="focus-pause-btn">Pause</button>
-              <button type="button" class="btn btn-ghost" id="focus-reset-btn">Reset</button>
-              <button type="button" class="btn btn-ghost" id="focus-fullscreen-btn">Fullscreen</button>
-            </div>
-            <div style="margin-bottom:12px;">
-              <label class="label" for="focus-quest-link">Link to Quest (optional)</label>
-              <select id="focus-quest-link" class="select"></select>
-            </div>
-            <div>
-              <label class="label" for="focus-distraction-input">What distracted you? (logs to My Patterns)</label>
-              <div style="display:flex; gap:8px;">
-                <input type="text" id="focus-distraction-input" class="input" placeholder="e.g., Phone notifications, fatigue..." />
-                <button type="button" class="btn btn-secondary btn-sm" id="focus-log-distraction-btn">Log</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- MY PATTERNS TAB -->
-        <section id="tab-patterns" class="app-tab hidden">
-          <div style="margin-bottom:20px;">
-            <span class="badge" style="margin-bottom:8px;">Local Pattern Recognition</span>
-            <h1 style="font-size:1.75rem; margin:0;">My Patterns</h1>
-            <p style="margin:4px 0 0;">Observations calculated strictly from your locally recorded adaptations and focus sessions. No clinical diagnoses.</p>
-          </div>
-          <div id="patterns-observations-list" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;"></div>
-          <div class="card">
-            <h2 style="font-size:1.1rem; margin-bottom:8px;">Optional Behavioral Experiment</h2>
-            <p id="patterns-experiment-text" style="margin:0;">Log at least 2 adaptations to generate a tailored behavioral experiment.</p>
-          </div>
-        </section>
-
-        <!-- MY CHARACTER TAB -->
-        <section id="tab-character" class="app-tab hidden">
-          <div style="margin-bottom:20px;">
-            <h1 style="font-size:1.75rem; margin:0;">My Character</h1>
-            <p style="margin:4px 0 0;">Choose your specialization and track your recorded growth across 6 attributes.</p>
-          </div>
-          <div class="grid-2" style="margin-bottom:20px;">
-            <div class="card" style="text-align:center;">
-              <div id="character-avatar-svg" style="margin:0 auto 12px; width:120px; height:120px;"></div>
-              <h2 id="character-title" style="font-size:1.25rem; margin:0;">Adapter · The Strategist</h2>
-              <p id="character-rank-line" style="margin:4px 0 12px;">Level 1 · Rookie · 0 XP</p>
-              <label class="label" for="character-spec-select">Specialization</label>
-              <select id="character-spec-select" class="select">
-                <option value="The Strategist">The Strategist</option>
-                <option value="The Athlete">The Athlete</option>
-                <option value="The Scholar">The Scholar</option>
-                <option value="The Creator">The Creator</option>
-                <option value="The Builder">The Builder</option>
-                <option value="The Leader">The Leader</option>
-              </select>
-            </div>
-            <div class="card">
-              <h2 style="font-size:1.1rem; margin-bottom:8px;">How Scores Work</h2>
-              <p style="font-size:0.9rem;">Each attribute starts at 15 and increases by +5 whenever you complete a quest or adaptation in that category (capped at 100).</p>
-              <p style="font-size:0.85rem; color:var(--text-3); margin:0;">These scores reflect recorded activities only—never intelligence, personality quality, or psychological health.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- QUESTS TAB -->
-        <section id="tab-quests" class="app-tab hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-            <div>
-              <h1 style="font-size:1.75rem; margin:0;">Quests &amp; Habits</h1>
-              <p style="margin:4px 0 0;">Complete quests to earn XP. No duplicate XP from repeated clicks.</p>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="reset-daily-quests-btn">New Day Reset</button>
-          </div>
-
-          <div class="card" style="margin-bottom:20px;">
-            <h2 style="font-size:1.1rem; margin-bottom:12px;">Add Custom Quest</h2>
-            <form id="add-quest-form" style="display:grid; grid-template-columns:1fr; gap:10px;">
-              <input type="text" id="new-quest-title" class="input" placeholder="e.g., 25-minute phone-free study block" required maxlength="80" />
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <select id="new-quest-category" class="select" style="flex:1; min-width:160px;"></select>
-                <select id="new-quest-xp" class="select" style="width:130px;">
-                  <option value="15">+15 XP (5m)</option>
-                  <option value="25" selected>+25 XP (15m)</option>
-                  <option value="40">+40 XP (30m+)</option>
-                </select>
-                <button type="submit" class="btn btn-primary">Add Quest</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="card">
-            <h2 style="font-size:1.1rem; margin-bottom:12px;">Active Quests</h2>
-            <div id="all-quests-list" style="display:flex; flex-direction:column; gap:10px;"></div>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- ADAPT TAB (SIGNATURE ENGINE) -->
-        <section id="tab-adapt" class="app-tab hidden">
-          <div style="margin-bottom:20px;">
-            <span class="badge" style="margin-bottom:8px;">Signature Feature</span>
-            <h1 style="font-size:1.75rem; margin:0;">The Adaptation Engine</h1>
-            <p style="margin:4px 0 0;">Observe → Understand → Adapt → Execute. Turn any setback into a reusable puzzle piece.</p>
-          </div>
-
-          <div class="card" style="margin-bottom:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
-              <h2 style="font-size:1.15rem; margin:0;">New Adaptation Cycle</h2>
-              <button type="button" class="btn btn-ghost btn-sm" id="load-example-cycle-btn">Load Study Example</button>
-            </div>
-
-            <form id="adapt-engine-form" style="display:flex; flex-direction:column; gap:16px;">
-              <div>
-                <label class="label" for="adapt-category">Category</label>
-                <select id="adapt-category" class="select">
-                  <option value="College and studying">College and studying</option>
-                  <option value="Career and work">Career and work</option>
-                  <option value="Fitness">Fitness</option>
-                  <option value="Money">Money</option>
-                  <option value="Gaming">Gaming</option>
-                  <option value="Social situations">Social situations</option>
-                  <option value="Relationships">Relationships</option>
-                  <option value="Mental wellbeing">Mental wellbeing</option>
-                  <option value="Habits and substance use">Habits and substance use</option>
-                  <option value="Personal goals">Personal goals</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="label" for="adapt-observe">1. Observe — What happened?</label>
-                <textarea id="adapt-observe" class="textarea" placeholder="Describe a recent setback or challenge..." required></textarea>
-              </div>
-
-              <div>
-                <span class="label">2. Understand — What contributed to it?</span>
-                <div class="chip-group" id="adapt-triggers-group" role="group" aria-label="Triggers">
-                  <button type="button" class="chip" data-trigger="Environment">Environment</button>
-                  <button type="button" class="chip" data-trigger="Stress">Stress</button>
-                  <button type="button" class="chip" data-trigger="Fatigue">Fatigue</button>
-                  <button type="button" class="chip" data-trigger="Distraction">Distraction</button>
-                  <button type="button" class="chip" data-trigger="Peer pressure">Peer pressure</button>
-                  <button type="button" class="chip" data-trigger="Lack of preparation">Lack of preparation</button>
-                  <button type="button" class="chip" data-trigger="Unrealistic expectations">Unrealistic expectations</button>
-                  <button type="button" class="chip" data-trigger="Other">Other</button>
-                </div>
-              </div>
-
-              <div>
-                <label class="label" for="adapt-adjustment">3. Adapt — What could you change next time?</label>
-                <input type="text" id="adapt-adjustment" class="input" placeholder="One realistic adjustment (e.g., Put my phone across the room)" required />
-              </div>
-
-              <div>
-                <label class="label" for="adapt-execute">4. Execute — What will you do when this happens again?</label>
-                <textarea id="adapt-execute" class="textarea" placeholder="When [situation] happens, I will [specific action]." required></textarea>
-              </div>
-
-              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem;">
-                  <input type="checkbox" id="adapt-convert-quest" checked />
-                  Also add this strategy as a daily quest
-                </label>
-              </div>
-
-              <button type="submit" class="btn btn-primary">Save Puzzle Piece (+35 XP)</button>
-            </form>
-          </div>
-
-          <!-- Puzzle Piece Library -->
-          <div class="card">
-            <h2 style="font-size:1.15rem; margin-bottom:12px;">Your Puzzle Piece Library</h2>
-            <div id="puzzle-library-list" style="display:flex; flex-direction:column; gap:12px;"></div>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- PROGRESS TAB -->
-        <section id="tab-progress" class="app-tab hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-            <div>
-              <h1 style="font-size:1.75rem; margin:0;">Character Progress</h1>
-              <p style="margin:4px 0 0;">Recorded activities and self-reported growth across your 6 categories.</p>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="open-share-modal-btn">Share Progress Card</button>
-          </div>
-
-          <div class="grid-2" style="margin-bottom:20px;">
-            <!-- Radar Chart -->
-            <div class="card">
-              <h2 style="font-size:1.1rem; margin-bottom:8px;">Character Development Radar</h2>
-              <p style="font-size:0.8rem; color:var(--text-3); margin-bottom:12px;">
-                Represents your recorded quests and self-reported progress—not a clinical or intelligence measurement.
-              </p>
-              <div id="radar-chart-container" style="display:flex; justify-content:center; align-items:center;"></div>
-            </div>
-
-            <!-- Weekly Recap & Records -->
-            <div class="card">
-              <h2 style="font-size:1.1rem; margin-bottom:12px;">Your Weekly Recap</h2>
-              <div id="weekly-recap-stats" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
-              <h3 style="font-size:1rem; margin-bottom:8px;">Personal Records</h3>
-              <div id="personal-records-list" style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem; color:var(--text-2);"></div>
-            </div>
-          </div>
-
-          <!-- Customize Categories -->
-          <div class="card" style="margin-bottom:20px;">
-            <h2 style="font-size:1.1rem; margin-bottom:12px;">Customize Development Categories</h2>
-            <div id="customize-categories-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-
-          <!-- Badges -->
-          <div class="card">
-            <h2 style="font-size:1.1rem; margin-bottom:12px;">Achievement Badges</h2>
-            <div id="all-badges-grid" class="grid-3"></div>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- LEARN TAB -->
-        <section id="tab-learn" class="app-tab hidden">
-          <div style="margin-bottom:20px;">
-            <span class="badge" style="margin-bottom:8px;">Educational Library</span>
-            <h1 style="font-size:1.75rem; margin:0;">Learn the Science of Behavior</h1>
-            <p style="margin:4px 0 0;">Plain-language lessons with practical exercises and verified public health &amp; research sources. Educational only—not medical advice.</p>
-          </div>
-          <div id="learn-lessons-grid" class="grid-2"></div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- PROFILE TAB -->
-        <section id="tab-profile" class="app-tab hidden">
-          <h1 style="font-size:1.75rem; margin-bottom:20px;">Profile &amp; Settings</h1>
-
-          <div class="grid-2">
-            <div class="card">
-              <h2 style="font-size:1.1rem; margin-bottom:12px;">Preferences</h2>
-              <div style="display:flex; flex-direction:column; gap:14px;">
-                <div>
-                  <label class="label" for="profile-name-input">Display Name</label>
-                  <input type="text" id="profile-name-input" class="input" placeholder="e.g., Alex" maxlength="40" />
-                </div>
-                <div>
-                  <label class="label" for="profile-goal-input">90-Day Goal</label>
-                  <input type="text" id="profile-goal-input" class="input" placeholder="What would make the next 90 days successful?" maxlength="140" />
-                </div>
-                <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
-                  <input type="checkbox" id="toggle-gamification" />
-                  <span>Enable Gamification (XP, Levels, Badges)</span>
-                </label>
-                <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
-                  <input type="checkbox" id="toggle-streaks" />
-                  <span>Show Optional Streak Counter</span>
-                </label>
-                <button type="button" class="btn btn-primary btn-sm" id="save-profile-btn">Save Profile</button>
-              </div>
-            </div>
-
-            <div class="card">
-              <h2 style="font-size:1.1rem; margin-bottom:12px;">Data, Privacy &amp; Feedback</h2>
-              <p style="font-size:0.9rem;">All your quests, adaptations, and reflections are stored locally in your browser.</p>
-              <div style="display:flex; flex-direction:column; gap:10px;">
-                <button type="button" class="btn btn-secondary" id="export-data-btn">Export My Data (JSON)</button>
-                <label class="btn btn-secondary" style="cursor:pointer;">
-                  Import Data (JSON)
-                  <input type="file" id="import-data-input" accept="application/json" class="sr-only" />
-                </label>
-                <button type="button" class="btn btn-secondary" id="open-feedback-btn">Send Beta Feedback</button>
-                <button type="button" class="btn btn-ghost" id="redo-onboarding-btn">Redo 60-Second Onboarding</button>
-                <button type="button" class="btn btn-danger" id="delete-all-data-btn">Delete All Local Data</button>
-              </div>
-              <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:16px; font-size:0.85rem;">
-                <button type="button" class="nav-link" data-app-tab="privacy">Privacy Policy</button>
-                <button type="button" class="nav-link" data-app-tab="terms">Terms &amp; Disclaimer</button>
-              </div>
-            </div>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- PRIVACY TAB -->
-        <section id="tab-privacy" class="app-tab hidden">
-          <div class="card" style="max-width:760px;">
-            <h1>Privacy Policy</h1>
-            <p><strong>Effective Date:</strong> December 2026</p>
-            <p>ADAPT operates in guest-first local mode. Your quests, adaptation logs, reflections, and preferences are stored strictly in your browser's <code>localStorage</code> on your device.</p>
-            <ul>
-              <li>We do not transmit your journal entries, reflections, or personal goals to any external server.</li>
-              <li>Shareable progress cards only include your rank, level, XP, and quest counts—never private reflections, financial notes, or health details.</li>
-              <li>You can export or permanently delete your data at any time from Profile &amp; Settings.</li>
-            </ul>
-            <button type="button" class="btn btn-secondary btn-sm" data-app-tab="profile">Back to Profile</button>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
-
-        <!-- TERMS TAB -->
-        <section id="tab-terms" class="app-tab hidden">
-          <div class="card" style="max-width:760px;">
-            <h1>Terms &amp; Educational Disclaimer</h1>
-            <p>ADAPT is a personal development and habit-tracking web application intended for educational and self-reflection purposes only.</p>
-            <ul>
-              <li>ADAPT is not a medical device, clinical assessment, therapy, or addiction treatment.</li>
-              <li>Nothing in the app or Learn library should be taken as medical, psychological, or financial advice.</li>
-              <li>If you are experiencing a mental health crisis or substance use emergency, please contact a qualified healthcare professional or call/text 988 (in the US/Canada).</li>
-            </ul>
-            <button type="button" class="btn btn-secondary btn-sm" data-app-tab="profile">Back to Profile</button>
-          </div>
-          <!-- Daily Check-ins -->
-          <div class="card" style="margin-top:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <h2 style="font-size:1.15rem; margin:0;">Optional Daily Check-Ins (&lt; 1 min)</h2>
-              <div class="chip-group">
-                <button type="button" class="chip selected" data-checkin-tab="morning">Morning · Prepare</button>
-                <button type="button" class="chip" data-checkin-tab="afternoon">Afternoon · Adjust</button>
-                <button type="button" class="chip" data-checkin-tab="evening">Evening · Reflect</button>
-              </div>
-            </div>
-            <div id="checkin-panel"></div>
-          </div>
-        </section>
+        <section id="tab-home" class="app-tab"></section>
+        <section id="tab-quests" class="app-tab hidden"></section>
+        <section id="tab-adapt" class="app-tab hidden"></section>
+        <section id="tab-character" class="app-tab hidden"></section>
+        <section id="tab-patterns" class="app-tab hidden"></section>
+        <section id="tab-experiments" class="app-tab hidden"></section>
+        <section id="tab-focus" class="app-tab hidden"></section>
+        <section id="tab-map90" class="app-tab hidden"></section>
+        <section id="tab-progress" class="app-tab hidden"></section>
+        <section id="tab-learn" class="app-tab hidden"></section>
+        <section id="tab-profile" class="app-tab hidden"></section>
+        <section id="tab-privacy" class="app-tab hidden"></section>
+        <section id="tab-terms" class="app-tab hidden"></section>
       </div>
     </div>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (5 core items) -->
   <nav class="bottom-nav hidden" id="mobile-bottom-nav" aria-label="Mobile Navigation">
     <button type="button" class="bottom-nav-btn active" data-app-tab="home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -797,7 +288,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       <span>Quests</span>
     </button>
-    <button type="button" class="bottom-nav-btn adapt-center" data-app-tab="adapt" aria-label="Adapt">
+    <button type="button" class="bottom-nav-btn" data-app-tab="adapt" aria-label="Adapt">
       <span class="adapt-pill">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </span>
@@ -813,113 +304,21 @@
     </button>
   </nav>
 
-  <!-- Onboarding Modal -->
-  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-    <div class="modal-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span class="badge" id="onboarding-step-badge">Question 1 of 4</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="onboarding-close-btn">Skip to App</button>
-      </div>
-      <h2 id="onboarding-title" style="font-size:1.35rem; margin-bottom:16px;">What are you working toward?</h2>
-      <div id="onboarding-body"></div>
-      <div style="display:flex; justify-content:space-between; margin-top:20px; gap:10px;">
-        <button type="button" class="btn btn-ghost" id="onboarding-back-btn">Back</button>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-ghost" id="onboarding-skip-q-btn">Skip</button>
-          <button type="button" class="btn btn-primary" id="onboarding-next-btn">Next</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Share Card Modal -->
-  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-    <div class="modal-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 id="share-modal-title" style="font-size:1.25rem; margin:0;">Shareable Progress Card (1080×1920)</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="share-close-btn">Close</button>
-      </div>
-      <p style="font-size:0.85rem;">Private reflections, journal entries, financial, and health details are excluded.</p>
-      <div style="display:flex; justify-content:center; margin:12px 0;">
-        <canvas id="share-canvas" width="1080" height="1920" style="width:216px; height:384px; border-radius:16px; border:1px solid var(--border-bright);"></canvas>
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button type="button" class="btn btn-primary" id="download-share-png-btn">Download PNG</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Feedback Modal -->
-  <div id="feedback-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
-    <div class="modal-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 id="feedback-modal-title" style="font-size:1.25rem; margin:0;">Send Beta Feedback</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="feedback-close-btn">Close</button>
-      </div>
-      <form id="feedback-form" style="display:flex; flex-direction:column; gap:12px;">
-        <div>
-          <label class="label" for="fb-useful">What did you find useful?</label>
-          <input type="text" id="fb-useful" class="input" placeholder="e.g., Adaptation Engine, Focus Timer..." />
-        </div>
-        <div>
-          <label class="label" for="fb-confused">What confused you?</label>
-          <input type="text" id="fb-confused" class="input" placeholder="Anything unclear?" />
-        </div>
-        <div>
-          <label class="label" for="fb-return">What would make you return tomorrow?</label>
-          <input type="text" id="fb-return" class="input" placeholder="e.g., Reminders, new challenges..." />
-        </div>
-        <div>
-          <label class="label" for="fb-recommend">Would you recommend ADAPT to a friend?</label>
-          <select id="fb-recommend" class="select">
-            <option value="Yes">Yes</option>
-            <option value="Maybe">Maybe</option>
-            <option value="Not yet">Not yet</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-primary">Save Feedback</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Quick Tour Modal -->
-  <div id="tour-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-    <div class="modal-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span class="badge" id="tour-step-badge">1 of 6</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="tour-close-btn">Close</button>
-      </div>
-      <h2 id="tour-title" style="font-size:1.3rem; margin-bottom:8px;">Your Daily Dashboard</h2>
-      <p id="tour-body" style="margin-bottom:16px;">See your 3 priority quests, Low Energy Mode, and today's focus in under 5 seconds.</p>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="tour-next-btn">Next</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Level Up Modal -->
-  <div id="levelup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levelup-title">
-    <div class="modal-panel" style="text-align:center;">
-      <span class="badge badge-achievement" style="margin-bottom:12px;">LEVEL UP</span>
-      <h2 id="levelup-title" style="font-size:1.75rem;">You reached Level 2!</h2>
-      <p id="levelup-subtitle">Rank: Rookie</p>
-      <button type="button" class="btn btn-primary" id="levelup-close-btn" style="margin-top:8px;">Keep Going</button>
-    </div>
-  </div>
-
+  <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-      <span>ADAPT // Personal Development Engine</span>
+      <span>ADAPT 3.0 // Character Evolution · Local-first &amp; Free</span>
       <div style="display:flex; gap:16px;">
-        <button type="button" class="nav-link" data-route="learn">Learn</button>
-        <button type="button" class="nav-link" data-route="privacy">Privacy</button>
-        <button type="button" class="nav-link" data-route="terms">Terms</button>
+        <button type="button" class="nav-link" data-open-tab="learn">Learn</button>
+        <button type="button" class="nav-link" data-open-tab="privacy">Privacy</button>
+        <button type="button" class="nav-link" data-open-tab="terms">Terms</button>
       </div>
     </div>
   </footer>
 
-  <script src="app.js" defer></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
