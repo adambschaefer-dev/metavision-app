@@ -1,4 +1,24 @@
-const CACHE_NAME = 'adapt-v3-shell-r2';
+/* ADAPT 3.0 — Scope-Isolated Service Worker
+ * Only manages and prunes caches belonging to THIS ADAPT deployment's scope.
+ * Never deletes caches owned by other applications on the same origin.
+ */
+const SCOPE_PATH = (() => {
+  try {
+    return new URL(self.registration.scope).pathname.replace(/[^a-z0-9]/gi, '_') || 'root';
+  } catch {
+    return 'root';
+  }
+})();
+
+const CACHE_PREFIX = `adapt-app-${SCOPE_PATH}-`;
+const CACHE_VERSION = 'v3-r3';
+const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
+const LEGACY_ADAPT_CACHES = new Set([
+  'adapt-v2-shell',
+  'adapt-v3-shell',
+  'adapt-v3-shell-r2'
+]);
+
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,7 +56,17 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => {
+            if (k === CACHE_NAME) return false;
+            if (k.startsWith(CACHE_PREFIX)) return true;
+            // Clean up known prior ADAPT v2/v3 caches only for this deployment
+            if (LEGACY_ADAPT_CACHES.has(k) && (SCOPE_PATH === '_metavision_app_' || SCOPE_PATH === '_')) return true;
+            return false;
+          })
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });

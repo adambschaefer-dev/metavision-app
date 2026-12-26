@@ -1,0 +1,428 @@
+[
+  {
+    "id": 1,
+    "persona": "Priya (19, Pre-med, 5m)",
+    "goals": [
+      "academics"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": true,
+    "generatedQuests": [
+      "Complete a 2m focused study & recall block",
+      "Spend 2m outlining your next assignment or exam topic",
+      "Run a 1m Adaptation check when \"Stress or overwhelm\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 2,
+    "persona": "Marcus (22, Night-shift warehouse)",
+    "goals": [
+      "sleep",
+      "finances"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Follow a 8m screen-free evening wind-down",
+      "Spend 5m reviewing spending or updating your budget",
+      "Run a 2m Adaptation check when \"Low energy\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 3,
+    "persona": "Elena (21, Wheelchair user, Finance/Career)",
+    "goals": [
+      "finances",
+      "career"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Spend 8m reviewing spending or updating your budget",
+      "Invest 5m in a portfolio, resume, or career skill block",
+      "Run a 2m Adaptation check when \"Overthinking\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 4,
+    "persona": "Devon (20, Commuter student, Procrastination)",
+    "goals": [
+      "procrastination",
+      "focus"
+    ],
+    "dailyMinutes": 30,
+    "sumQuestMinutes": 30,
+    "gamification": true,
+    "generatedQuests": [
+      "Use the 2-minute start rule for a 15m avoided task",
+      "Run a 11m phone-away Focus Timer block",
+      "Run a 4m Adaptation check when \"Distractions\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 5,
+    "persona": "Amina (24, New grad nurse, Minimalist)",
+    "goals": [
+      "emotions",
+      "sleep"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": false,
+    "generatedQuests": [
+      "Take 2m for an emotion-labeling & reset check-in",
+      "Follow a 2m screen-free evening wind-down",
+      "Run a 1m Adaptation check when \"Stress or overwhelm\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 6,
+    "persona": "Jake (18, Freshman athlete)",
+    "goals": [
+      "fitness",
+      "academics",
+      "discipline"
+    ],
+    "dailyMinutes": 60,
+    "sumQuestMinutes": 60,
+    "gamification": true,
+    "generatedQuests": [
+      "Complete 30m of planned movement or training",
+      "Complete a 21m focused study & recall block",
+      "Complete a 9m distraction-free priority block"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 7,
+    "persona": "Chloe (23, Retail + Debt payoff)",
+    "goals": [
+      "finances"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": false,
+    "generatedQuests": [
+      "Spend 2m reviewing spending or updating your budget",
+      "Spend 2m on a savings, debt, or income-building step",
+      "Run a 1m Adaptation check when \"My environment\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 8,
+    "persona": "Mateo (20, Esports gamer rebuilding focus)",
+    "goals": [
+      "focus",
+      "habits"
+    ],
+    "dailyMinutes": 30,
+    "sumQuestMinutes": 30,
+    "gamification": true,
+    "generatedQuests": [
+      "Run a 15m phone-away Focus Timer block",
+      "Spend 11m resetting your space to remove unwanted cues",
+      "Run a 4m Adaptation check when \"Distractions\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 9,
+    "persona": "Hannah (24, Grad student, Perfectionism)",
+    "goals": [
+      "academics",
+      "confidence"
+    ],
+    "dailyMinutes": 30,
+    "sumQuestMinutes": 30,
+    "gamification": false,
+    "generatedQuests": [
+      "Complete a 15m focused study & recall block",
+      "Keep one 11m promise to yourself on an important task",
+      "Run a 4m Adaptation check when \"Fear of failure\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 10,
+    "persona": "Noah (19, Trade apprentice)",
+    "goals": [
+      "discipline",
+      "finances"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Complete a 8m distraction-free priority block",
+      "Spend 5m reviewing spending or updating your budget",
+      "Run a 2m Adaptation check when \"Lack of structure\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 11,
+    "persona": "Sora (22, Freelance illustrator)",
+    "goals": [
+      "career",
+      "procrastination",
+      "finances"
+    ],
+    "dailyMinutes": 30,
+    "sumQuestMinutes": 30,
+    "gamification": true,
+    "generatedQuests": [
+      "Invest 15m in a portfolio, resume, or career skill block",
+      "Use the 2-minute start rule for a 11m avoided task",
+      "Spend 4m reviewing spending or updating your budget"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 12,
+    "persona": "Tariq (21, Caregiver + part-time college)",
+    "goals": [
+      "emotions",
+      "purpose"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": true,
+    "generatedQuests": [
+      "Take 2m for one action aligned with a core personal value",
+      "Take 2m for an emotion-labeling & reset check-in",
+      "Run a 1m Adaptation check when \"Low energy\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 13,
+    "persona": "Liam (23, First corporate job)",
+    "goals": [
+      "career",
+      "relationships",
+      "sleep"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Invest 8m in a portfolio, resume, or career skill block",
+      "Spend 5m sending a thoughtful check-in or calling someone",
+      "Follow a 2m screen-free evening wind-down"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 14,
+    "persona": "Zoe (18, High-school-to-college gap year)",
+    "goals": [
+      "purpose",
+      "confidence"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Take 8m for one action aligned with a core personal value",
+      "Keep one 5m promise to yourself on an important task",
+      "Run a 2m Adaptation check when \"Lack of structure\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 15,
+    "persona": "Omar (24, Marathon beginner)",
+    "goals": [
+      "fitness",
+      "sleep"
+    ],
+    "dailyMinutes": 60,
+    "sumQuestMinutes": 60,
+    "gamification": true,
+    "generatedQuests": [
+      "Complete 30m of planned movement or training",
+      "Follow a 21m screen-free evening wind-down",
+      "Run a 9m Adaptation check when \"Inconsistency\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 16,
+    "persona": "Grace (20, Chronic fatigue, low energy)",
+    "goals": [
+      "emotions",
+      "academics"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": false,
+    "generatedQuests": [
+      "Take 2m for an emotion-labeling & reset check-in",
+      "Complete a 2m focused study & recall block",
+      "Run a 1m Adaptation check when \"Low energy\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 17,
+    "persona": "Ben (22, Breaking scrolling habit)",
+    "goals": [
+      "habits"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Spend 8m resetting your space to remove unwanted cues",
+      "Practice 5m of your chosen replacement habit",
+      "Run a 2m Adaptation check when \"Distractions\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 18,
+    "persona": "Nadia (21, Long-distance relationship)",
+    "goals": [
+      "relationships"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": true,
+    "generatedQuests": [
+      "Spend 2m sending a thoughtful check-in or calling someone",
+      "Practice 2m of phone-down active listening",
+      "Run a 1m Adaptation check when \"Inconsistency\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 19,
+    "persona": "Ethan (19, Custom goal: Learn guitar)",
+    "goals": [
+      "custom"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Dedicate 8m to: Practice acoustic guitar daily",
+      "Spend 5m planning the next milestone for: Practice acoustic guitar daily",
+      "Run a 2m Adaptation check when \"Procrastination\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 20,
+    "persona": "Maya (23, Social work intern)",
+    "goals": [
+      "emotions",
+      "relationships",
+      "purpose"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": false,
+    "generatedQuests": [
+      "Take 8m for an emotion-labeling & reset check-in",
+      "Spend 5m sending a thoughtful check-in or calling someone",
+      "Take 2m for one action aligned with a core personal value"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 21,
+    "persona": "Caleb (20, ADHD-friendly structure seeker)",
+    "goals": [
+      "focus",
+      "discipline",
+      "procrastination"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Run a 8m phone-away Focus Timer block",
+      "Complete a 5m distraction-free priority block",
+      "Use the 2-minute start rule for a 2m avoided task"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 22,
+    "persona": "Rina (24, Saving for apartment)",
+    "goals": [
+      "finances",
+      "habits"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Spend 8m reviewing spending or updating your budget",
+      "Spend 5m resetting your space to remove unwanted cues",
+      "Run a 2m Adaptation check when \"My environment\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 23,
+    "persona": "Lucas (21, Recovering after tough semester)",
+    "goals": [
+      "confidence",
+      "academics"
+    ],
+    "dailyMinutes": 15,
+    "sumQuestMinutes": 15,
+    "gamification": true,
+    "generatedQuests": [
+      "Keep one 8m promise to yourself on an important task",
+      "Complete a 5m focused study & recall block",
+      "Run a 2m Adaptation check when \"Fear of failure\" shows up"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 24,
+    "persona": "Aisha (22, Aspiring founder, high commitment)",
+    "goals": [
+      "career",
+      "discipline",
+      "finances",
+      "focus"
+    ],
+    "dailyMinutes": 60,
+    "sumQuestMinutes": 60,
+    "gamification": true,
+    "generatedQuests": [
+      "Invest 30m in a portfolio, resume, or career skill block",
+      "Complete a 21m distraction-free priority block",
+      "Spend 9m reviewing spending or updating your budget"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": 25,
+    "persona": "Sam (19, Low-tech minimal tracker user)",
+    "goals": [
+      "discipline"
+    ],
+    "dailyMinutes": 5,
+    "sumQuestMinutes": 5,
+    "gamification": false,
+    "generatedQuests": [
+      "Complete a 2m distraction-free priority block",
+      "Spend 2m planning tomorrow's top 3 priorities",
+      "Run a 1m Adaptation check on any friction today"
+    ],
+    "status": "PASS"
+  }
+]

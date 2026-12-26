@@ -20,6 +20,7 @@ import {
 } from './utils.js';
 
 export const STORAGE_KEY_V3 = 'adapt_app_v3';
+export const RECOVERY_BACKUP_KEY = 'adapt_app_v3_pre_import_recovery';
 const LEGACY_V2 = 'adapt_app_v2';
 const LEGACY_LOG_V1 = 'adapt_rewire_log_v1';
 const LEGACY_XP_V1 = 'adapt_xp_v1';
@@ -184,9 +185,9 @@ export function getDefaultState() {
       }
     ],
     quests: [
-      { id: 'q_start_1', title: 'Complete one 10-minute focus block', lowEnergyTitle: 'Open your work and focus for 2 minutes', type: 'daily', category: 'mind', difficulty: 'easy', xp: 20, completed: false, completedDates: [], priority: true, goalId: 'focus', experimentId: null, substeps: [], reminderTime: '', createdAt: today },
-      { id: 'q_start_2', title: 'Move or stretch for 10 minutes', lowEnergyTitle: 'Stretch your shoulders and neck for 2 minutes', type: 'daily', category: 'body', difficulty: 'easy', xp: 20, completed: false, completedDates: [], priority: true, goalId: 'fitness', experimentId: null, substeps: [], reminderTime: '', createdAt: today },
-      { id: 'q_start_3', title: 'Run 1 Adaptation Cycle on a recent obstacle', lowEnergyTitle: 'Write down 1 sentence about what slowed you down', type: 'daily', category: 'discipline', difficulty: 'medium', xp: 30, completed: false, completedDates: [], priority: true, goalId: 'discipline', experimentId: null, substeps: [], reminderTime: '', createdAt: today }
+      { id: 'q_start_1', origin: 'starter', title: 'Complete one 10-minute focus block', lowEnergyTitle: 'Open your work and focus for 2 minutes', type: 'daily', category: 'mind', difficulty: 'easy', xp: 20, completed: false, completedDates: [], priority: true, goalId: 'focus', experimentId: null, substeps: [], reminderTime: '', createdAt: today },
+      { id: 'q_start_2', origin: 'starter', title: 'Spend 5 minutes planning your next priority', lowEnergyTitle: 'Write down 1 priority for tomorrow', type: 'daily', category: 'discipline', difficulty: 'easy', xp: 20, completed: false, completedDates: [], priority: true, goalId: 'discipline', experimentId: null, substeps: [], reminderTime: '', createdAt: today },
+      { id: 'q_start_3', origin: 'starter', title: 'Run 1 Adaptation Cycle on a recent obstacle', lowEnergyTitle: 'Write down 1 sentence about what slowed you down', type: 'daily', category: 'discipline', difficulty: 'medium', xp: 30, completed: false, completedDates: [], priority: true, goalId: 'discipline', experimentId: null, substeps: [], reminderTime: '', createdAt: today }
     ],
     adaptations: [],
     adaptDraft: null,
@@ -464,7 +465,10 @@ function loadRealState() {
         merged.experiments = { ...getDefaultState().experiments, ...(parsed.experiments || {}) };
         merged.focusTimer = { ...getDefaultState().focusTimer, ...(parsed.focusTimer || {}) };
         merged.map90 = { ...getDefaultMap90(), ...(parsed.map90 || {}) };
-        syncUnlocksOnState(merged, true);
+        const synced = syncUnlocksOnState(merged, true);
+        if (synced.newBadges.length || synced.newItems.length) {
+          safeSet(STORAGE_KEY_V3, JSON.stringify(merged));
+        }
         return merged;
       }
     } catch {
@@ -755,30 +759,138 @@ export function exportUserDataJSON() {
   }, null, 2);
 }
 
-export function validateAndImportJSON(rawText) {
+export function inspectBackupJSON(rawText) {
   let parsed;
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    return { ok: false, error: 'File is not valid JSON.' };
+    return { ok: false, error: 'File is not valid JSON. Existing progress was not changed.' };
   }
-  const candidate = parsed && parsed.data && parsed.schemaVersion === 3 ? parsed.data : parsed;
-  if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.quests)) {
-    return { ok: false, error: 'JSON file does not match the ADAPT backup format (missing quests array).' };
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, error: 'Backup must be a JSON object. Existing progress was not changed.' };
   }
-  if (candidate.schemaVersion === 3) {
+
+  let candidate = parsed;
+  let format = 'v2';
+  let exportedAt = null;
+
+  // Check envelope format
+  if ('schemaVersion' in parsed) {
+    if (typeof parsed.schemaVersion !== 'number' || !Number.isInteger(parsed.schemaVersion)) {
+      return { ok: false, error: 'Invalid schemaVersion field. Existing progress was not changed.' };
+    }
+    if (parsed.schemaVersion > 3 || parsed.schemaVersion < 2) {
+      return { ok: false, error: `Unsupported backup schemaVersion (${parsed.schemaVersion}). Supported versions: 2 and 3.` };
+    }
+    if (parsed.schemaVersion === 3) {
+      if (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) {
+        if (parsed.app && parsed.app !== 'ADAPT') {
+          return { ok: false, error: `Backup belongs to another app ("${parsed.app}"), not ADAPT.` };
+        }
+        candidate = parsed.data;
+        exportedAt = parsed.exportedAt || null;
+      }
+      format = 'v3';
+    }
+  }
+
+  // Comprehensive required field checks (rejects bare {"quests": []} or partial fragments!)
+  const missing = [];
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) missing.push('root data object');
+  if (!candidate?.profile || typeof candidate.profile !== 'object' || Array.isArray(candidate.profile)) missing.push('profile');
+  if (typeof candidate?.xp !== 'number' || !Number.isFinite(candidate.xp) || candidate.xp < 0) missing.push('valid numeric xp');
+  if (!Array.isArray(candidate?.quests)) missing.push('quests array');
+  if (!Array.isArray(candidate?.categories) || candidate.categories.length === 0) missing.push('categories array');
+  if (format === 'v3' && !Array.isArray(candidate?.adaptations)) missing.push('adaptations array');
+
+  if (missing.length) {
+    return {
+      ok: false,
+      error: `Incomplete or invalid ADAPT backup (missing: ${missing.join(', ')}). Existing progress was not changed.`
+    };
+  }
+
+  // Validate profile name & quest item shapes
+  if (candidate.profile.name !== undefined && typeof candidate.profile.name !== 'string') {
+    return { ok: false, error: 'Invalid profile.name type. Existing progress was not changed.' };
+  }
+  const badQuest = candidate.quests.find((q) => !q || typeof q !== 'object' || typeof q.title !== 'string' || !q.title.trim());
+  if (badQuest) {
+    return { ok: false, error: 'One or more quests in this backup are malformed (missing title). Existing progress was not changed.' };
+  }
+  if (candidate.adaptations !== undefined && !Array.isArray(candidate.adaptations)) {
+    return { ok: false, error: 'Invalid adaptations field (expected array). Existing progress was not changed.' };
+  }
+  if (candidate.settings !== undefined && (typeof candidate.settings !== 'object' || Array.isArray(candidate.settings))) {
+    return { ok: false, error: 'Invalid settings object. Existing progress was not changed.' };
+  }
+
+  const lvl = getLevelInfo(candidate.xp);
+  return {
+    ok: true,
+    format,
+    exportedAt,
+    candidate,
+    preview: {
+      format: format.toUpperCase(),
+      name: candidate.profile.name || 'Adapter',
+      level: lvl.level,
+      rank: lvl.rank,
+      totalXp: lvl.totalXp,
+      questsCount: candidate.quests.length,
+      adaptationsCount: Array.isArray(candidate.adaptations) ? candidate.adaptations.length : 0,
+      focusSessionsCount: Array.isArray(candidate.focusSessions) ? candidate.focusSessions.length : 0,
+      exportedAt
+    }
+  };
+}
+
+export function hasPreImportRecovery() {
+  return Boolean(safeGet(RECOVERY_BACKUP_KEY));
+}
+
+export function restorePreImportRecovery() {
+  const raw = safeGet(RECOVERY_BACKUP_KEY);
+  if (!raw) return { ok: false, error: 'No pre-import recovery backup found.' };
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== 3) {
+      return { ok: false, error: 'Recovery backup is invalid.' };
+    }
+    realState = { ...getDefaultState(), ...parsed };
+    demoModeActive = false;
+    saveState();
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Could not read recovery backup.' };
+  }
+}
+
+export function validateAndImportJSON(rawText) {
+  const check = inspectBackupJSON(rawText);
+  if (!check.ok) return { ok: false, error: check.error };
+
+  // Automatically store a recovery backup of existing progress before replacing state
+  safeSet(RECOVERY_BACKUP_KEY, JSON.stringify(realState));
+
+  const candidate = check.candidate;
+  if (check.format === 'v3') {
     realState = { ...getDefaultState(), ...candidate };
     realState.profile = { ...getDefaultState().profile, ...(candidate.profile || {}) };
     realState.settings = { ...getDefaultState().settings, ...(candidate.settings || {}) };
     realState.avatar = { ...getDefaultAvatar(), ...(candidate.avatar || {}) };
+    realState.startingAvatar = { ...getDefaultAvatar(), ...(candidate.startingAvatar || {}) };
     realState.lifetimeStats = { ...getDefaultState().lifetimeStats, ...(candidate.lifetimeStats || {}) };
+    realState.experiments = { ...getDefaultState().experiments, ...(candidate.experiments || {}) };
+    realState.focusTimer = { ...getDefaultState().focusTimer, ...(candidate.focusTimer || {}) };
+    realState.map90 = { ...getDefaultMap90(), ...(candidate.map90 || {}) };
   } else {
     realState = migrateFromV2(candidate);
   }
   demoModeActive = false;
   syncUnlocksOnState(realState, true);
   saveState();
-  return { ok: true };
+  return { ok: true, preview: check.preview };
 }
 
 export function resetAllLocalData() {

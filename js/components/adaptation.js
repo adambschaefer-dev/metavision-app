@@ -590,6 +590,7 @@ export function renderAdaptTab(container, { onReward, onNavigate } = {}) {
     if (draft.addQuest) {
       s.quests.unshift({
         id: uid('q'),
+        origin: 'adaptation',
         title: exe,
         lowEnergyTitle: `2-minute start: ${adj || exe.slice(0, 50)}`,
         type: 'daily',

@@ -178,6 +178,7 @@ export function renderExperimentsTab(container, { onReward } = {}) {
     // Auto-link a supporting daily quest
     s.quests.unshift({
       id: uid('q'),
+      origin: 'experiment',
       title: `Experiment: ${exp.name} (${exp.dailyMinutes}m)`,
       lowEnergyTitle: `2m check: ${exp.name}`,
       type: 'experiment',

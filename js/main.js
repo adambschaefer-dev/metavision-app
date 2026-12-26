@@ -11,7 +11,10 @@ import {
   recordEvent,
   saveEvolutionSnapshot,
   exportUserDataJSON,
+  inspectBackupJSON,
   validateAndImportJSON,
+  hasPreImportRecovery,
+  restorePreImportRecovery,
   resetAllLocalData,
   storageAvailable,
   storageRecoveryNotice,
@@ -20,6 +23,7 @@ import {
 import {
   CATEGORY_LIST,
   GOAL_OPTIONS,
+  GOAL_QUEST_TEMPLATES,
   BLOCKER_OPTIONS,
   TIME_BUDGET_OPTIONS,
   PRODUCTIVE_WINDOW_OPTIONS,
@@ -150,7 +154,9 @@ function switchToLanding() {
   document.getElementById('app-subnav').classList.add('hidden');
   document.getElementById('mobile-bottom-nav').classList.add('hidden');
   document.getElementById('nav-back-landing-btn').classList.add('hidden');
-  document.getElementById('nav-start-btn').classList.remove('hidden');
+  const startBtn = document.getElementById('nav-start-btn');
+  startBtn.classList.remove('hidden');
+  startBtn.textContent = getState().onboarded ? 'Open Dashboard' : 'Start for Free';
   document.getElementById('demo-mode-pill').classList.add('hidden');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -227,27 +233,42 @@ function renderLandingPreview() {
 }
 
 /* ==================== MULTI-SELECT ONBOARDING ==================== */
-function openOnboardingModal() {
+function openOnboardingModal({ editing = false } = {}) {
   const s = getState();
+  const isEditing = Boolean(editing && s.onboarded);
   let step = 0;
-  const draft = {
-    name: s.profile.name && s.profile.name !== 'Adapter' ? s.profile.name : '',
-    goals: [...(s.profile.goals || ['discipline'])],
-    customGoal: s.profile.customGoal || '',
-    primaryGoal: s.profile.primaryGoal || 'discipline',
-    blockers: [...(s.profile.blockers || ['Procrastination'])],
-    dailyMinutes: s.profile.dailyMinutes || 15,
-    productiveWindow: s.profile.productiveWindow || 'Midday (9 AM–1 PM)',
-    motivation: s.profile.motivation || 'Seeing clear visual progress',
-    goal90: s.profile.goal90 || ''
-  };
+
+  // Fresh new users start completely blank (no pre-selected discipline/procrastination!)
+  const draft = isEditing
+    ? {
+        name: s.profile.name && s.profile.name !== 'Adapter' ? s.profile.name : '',
+        goals: [...(s.profile.goals || [])],
+        customGoal: s.profile.customGoal || '',
+        primaryGoal: s.profile.primaryGoal || '',
+        blockers: [...(s.profile.blockers || [])],
+        dailyMinutes: s.profile.dailyMinutes || null,
+        productiveWindow: s.profile.productiveWindow || '',
+        motivation: s.profile.motivation || '',
+        goal90: s.profile.goal90 || ''
+      }
+    : {
+        name: '',
+        goals: [],
+        customGoal: '',
+        primaryGoal: '',
+        blockers: [],
+        dailyMinutes: null,
+        productiveWindow: '',
+        motivation: '',
+        goal90: ''
+      };
 
   const totalSteps = 7;
   const modal = document.createElement('div');
   modal.className = 'modal-backdrop';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', 'ADAPT Onboarding');
+  modal.setAttribute('aria-label', isEditing ? 'Edit Goals & Preferences' : 'ADAPT Onboarding');
   modal.innerHTML = `<div class="modal-panel" style="max-width:680px;" id="ob-panel"></div>`;
   document.body.appendChild(modal);
 
@@ -260,7 +281,9 @@ function openOnboardingModal() {
 
     if (step === 0) {
       title = 'What are you working toward?';
-      sub = `Select all goals that matter to you right now (${draft.goals.length} selected).`;
+      sub = draft.goals.length
+        ? `Select all goals that matter to you right now (${draft.goals.length} selected).`
+        : 'Select one or more goals to personalize your dashboard (0 selected).';
       body = `
         <div class="goal-grid">
           ${GOAL_OPTIONS.map((g) => {
@@ -283,26 +306,28 @@ function openOnboardingModal() {
         ` : ''}
       `;
     } else if (step === 1) {
-      title = 'Pick one primary focus for now';
-      sub = 'Your other selected goals stay saved—we just keep daily priorities realistic (max 3).';
-      const chosen = draft.goals.length ? draft.goals : ['discipline'];
-      if (!chosen.includes(draft.primaryGoal)) draft.primaryGoal = chosen[0];
+      title = draft.goals.length > 1 ? 'Pick one primary focus for now' : 'Confirm your primary focus';
+      sub = draft.goals.length > 1
+        ? 'Your other selected goals stay saved—we keep daily priorities realistic (max 3).'
+        : 'All your starter recommendations will focus strictly on this goal.';
+      const chosen = draft.goals.length ? draft.goals : [];
+      if (chosen.length && !chosen.includes(draft.primaryGoal)) draft.primaryGoal = chosen[0];
       body = `<div class="chip-group">${chosen.map((gid) => {
         const g = GOAL_OPTIONS.find((x) => x.id === gid);
         const lbl = gid === 'custom' && draft.customGoal ? draft.customGoal : (g ? g.label : gid);
-        return `<button type="button" class="chip ${draft.primaryGoal === gid ? 'selected' : ''}" data-ob-primary="${gid}">${escapeHtml(lbl)}</button>`;
+        return `<button type="button" class="chip ${draft.primaryGoal === gid ? 'selected' : ''}" data-ob-primary="${gid}" aria-pressed="${draft.primaryGoal === gid}">${escapeHtml(lbl)}</button>`;
       }).join('')}</div>`;
     } else if (step === 2) {
       title = 'What usually gets in your way?';
-      sub = 'Pick any obstacles that show up often.';
+      sub = `Pick any obstacles that show up often (${draft.blockers.length} selected, optional).`;
       body = `<div class="chip-group">${BLOCKER_OPTIONS.map((b) =>
-        `<button type="button" class="chip ${draft.blockers.includes(b) ? 'selected' : ''}" data-ob-blocker="${escapeHtml(b)}">${escapeHtml(b)}</button>`
+        `<button type="button" class="chip ${draft.blockers.includes(b) ? 'selected' : ''}" data-ob-blocker="${escapeHtml(b)}" aria-pressed="${draft.blockers.includes(b)}">${escapeHtml(b)}</button>`
       ).join('')}</div>`;
     } else if (step === 3) {
       title = 'How much time can you realistically commit daily?';
-      sub = 'This total time budget is respected across all your goals.';
+      sub = 'This total time budget is respected across all generated daily quests.';
       body = `<div class="grid-2">${TIME_BUDGET_OPTIONS.map((t) =>
-        `<button type="button" class="goal-card ${draft.dailyMinutes === t.minutes ? 'selected' : ''}" data-ob-time="${t.minutes}">
+        `<button type="button" class="goal-card ${draft.dailyMinutes === t.minutes ? 'selected' : ''}" data-ob-time="${t.minutes}" aria-pressed="${draft.dailyMinutes === t.minutes}">
           <div><div style="font-weight:700;">${t.label}</div><div class="muted" style="font-size:0.78rem;">${escapeHtml(t.desc)}</div></div>
           <span class="goal-check">${draft.dailyMinutes === t.minutes ? iconSvg('check', 12) : ''}</span>
         </button>`
@@ -311,13 +336,13 @@ function openOnboardingModal() {
       title = 'When do you feel most productive?';
       sub = 'Optional — helps tailor quest timing suggestions.';
       body = `<div class="chip-group">${PRODUCTIVE_WINDOW_OPTIONS.map((w) =>
-        `<button type="button" class="chip ${draft.productiveWindow === w ? 'selected' : ''}" data-ob-win="${escapeHtml(w)}">${escapeHtml(w)}</button>`
+        `<button type="button" class="chip ${draft.productiveWindow === w ? 'selected' : ''}" data-ob-win="${escapeHtml(w)}" aria-pressed="${draft.productiveWindow === w}">${escapeHtml(w)}</button>`
       ).join('')}</div>`;
     } else if (step === 5) {
       title = 'What motivates you most?';
       sub = 'Optional — pick what feels most authentic to you.';
       body = `<div class="chip-group">${MOTIVATION_OPTIONS.map((m) =>
-        `<button type="button" class="chip ${draft.motivation === m ? 'selected' : ''}" data-ob-mot="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+        `<button type="button" class="chip ${draft.motivation === m ? 'selected' : ''}" data-ob-mot="${escapeHtml(m)}" aria-pressed="${draft.motivation === m}">${escapeHtml(m)}</button>`
       ).join('')}</div>`;
     } else {
       title = 'Personalize your character headquarters';
@@ -330,7 +355,7 @@ function openOnboardingModal() {
           </div>
           <div>
             <label class="label" for="ob-goal90">What would meaningful progress look like in 90 days?</label>
-            <textarea id="ob-goal90" class="textarea" placeholder="e.g., Stay consistent with workouts 3x/week and finish the semester calmly...">${escapeHtml(draft.goal90)}</textarea>
+            <textarea id="ob-goal90" class="textarea" placeholder="e.g., Stay ahead of my coursework and save $400...">${escapeHtml(draft.goal90)}</textarea>
           </div>
         </div>
       `;
@@ -338,8 +363,8 @@ function openOnboardingModal() {
 
     panel.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span class="badge">Step ${step + 1} of ${totalSteps}</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="ob-exit">Skip to App</button>
+        <span class="badge">${isEditing ? 'Edit Preferences · ' : ''}Step ${step + 1} of ${totalSteps}</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="ob-exit">${isEditing ? 'Cancel' : 'Skip to App'}</button>
       </div>
       <div class="xp-bar-track" style="height:6px; margin-bottom:16px;"><div class="xp-bar-fill" style="width:${pct}%;"></div></div>
       <h2 style="font-size:1.35rem; margin-bottom:4px;">${escapeHtml(title)}</h2>
@@ -348,21 +373,31 @@ function openOnboardingModal() {
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:10px;">
         <button type="button" class="btn btn-ghost btn-sm" id="ob-back" ${step === 0 ? 'style="visibility:hidden;"' : ''}>← Back</button>
         <div style="display:flex; gap:8px;">
-          ${step >= 4 ? `<button type="button" class="btn btn-ghost btn-sm" id="ob-skip-step">Skip</button>` : ''}
-          <button type="button" class="btn btn-primary" id="ob-next">${step === totalSteps - 1 ? 'Build My Headquarters' : 'Next →'}</button>
+          ${step >= 2 && step !== 3 ? `<button type="button" class="btn btn-ghost btn-sm" id="ob-skip-step">Skip</button>` : ''}
+          <button type="button" class="btn btn-primary" id="ob-next">${step === totalSteps - 1 ? (isEditing ? 'Save Updated Goals' : 'Build My Headquarters') : 'Next →'}</button>
         </div>
       </div>
     `;
 
-    panel.querySelector('#ob-exit').addEventListener('click', () => { modal.remove(); switchToApp('home'); });
+    panel.querySelector('#ob-exit').addEventListener('click', () => {
+      modal.remove();
+      if (!isEditing) switchToApp('home');
+    });
     panel.querySelector('#ob-back').addEventListener('click', () => { if (step > 0) { step -= 1; render(); } });
     panel.querySelector('#ob-skip-step')?.addEventListener('click', () => {
       if (step < totalSteps - 1) { step += 1; render(); } else finish();
     });
     panel.querySelector('#ob-next').addEventListener('click', () => {
-      if (step === 0 && !draft.goals.length) { showToast('Pick at least one goal to continue.', 'error'); return; }
-      const cg = panel.querySelector('#ob-custom-goal');
-      if (cg) draft.customGoal = cg.value.trim();
+      if (step === 0) {
+        const cg = panel.querySelector('#ob-custom-goal');
+        if (cg) draft.customGoal = cg.value.trim();
+        if (!draft.goals.length) { showToast('Select at least one goal to continue.', 'error'); return; }
+        if (draft.goals.includes('custom') && !draft.customGoal) { showToast('Please describe your custom goal.', 'error'); return; }
+      }
+      if (step === 3 && !draft.dailyMinutes) {
+        showToast('Please select a realistic daily time budget.', 'error');
+        return;
+      }
       const nm = panel.querySelector('#ob-name');
       if (nm) draft.name = nm.value.trim();
       const g90 = panel.querySelector('#ob-goal90');
@@ -373,9 +408,11 @@ function openOnboardingModal() {
     panel.querySelectorAll('[data-ob-goal]').forEach((b) => {
       b.addEventListener('click', () => {
         const id = b.dataset.obGoal;
+        const cg = panel.querySelector('#ob-custom-goal');
+        if (cg) draft.customGoal = cg.value.trim();
         if (draft.goals.includes(id)) draft.goals = draft.goals.filter((x) => x !== id);
         else draft.goals.push(id);
-        if (!draft.goals.includes(draft.primaryGoal) && draft.goals.length) draft.primaryGoal = draft.goals[0];
+        if (!draft.goals.includes(draft.primaryGoal)) draft.primaryGoal = draft.goals[0] || '';
         render();
       });
     });
@@ -401,65 +438,88 @@ function openOnboardingModal() {
     });
   }
 
-  function finish() {
-    exitDemoMode();
-    const st = getState();
-    const primaryObj = GOAL_OPTIONS.find((g) => g.id === draft.primaryGoal) || GOAL_OPTIONS[0];
-    const focusLabel = draft.primaryGoal === 'custom' && draft.customGoal ? draft.customGoal : primaryObj.label;
+  function buildGoalQuests(goals, primaryGoal, customGoal, dailyMinutes, primaryBlocker) {
+    const mins = Math.max(5, Number(dailyMinutes) || 15);
+    // Split total budget cleanly across 3 quests so total <= dailyMinutes!
+    const q1Mins = mins === 5 ? 2 : Math.max(5, Math.round(mins * 0.5));
+    const q2Mins = mins === 5 ? 2 : Math.max(3, Math.round(mins * 0.35));
+    const q3Mins = Math.max(1, mins - q1Mins - q2Mins);
 
-    st.onboarded = true;
-    st.profile.name = draft.name || 'Adapter';
-    st.profile.goals = [...draft.goals];
-    st.profile.customGoal = draft.customGoal;
-    st.profile.primaryGoal = draft.primaryGoal;
-    st.profile.focus = focusLabel;
-    st.profile.blockers = draft.blockers.length ? [...draft.blockers] : ['Procrastination'];
-    st.profile.blocker = st.profile.blockers[0];
-    st.profile.dailyMinutes = draft.dailyMinutes;
-    st.profile.dailyLabel = `${draft.dailyMinutes} minutes`;
-    st.profile.productiveWindow = draft.productiveWindow;
-    st.profile.motivation = draft.motivation;
-    if (draft.goal90) {
-      st.profile.goal90 = draft.goal90;
-      st.map90.objective = draft.goal90;
-    }
+    const primaryTemplates = GOAL_QUEST_TEMPLATES[primaryGoal] || GOAL_QUEST_TEMPLATES.discipline;
+    const primaryObj = GOAL_OPTIONS.find((g) => g.id === primaryGoal) || GOAL_OPTIONS[0];
+    const customLbl = customGoal || primaryObj.label;
 
-    // Generate 3 realistic priority quests respecting total daily time budget
-    const t1 = Math.max(3, Math.round(draft.dailyMinutes * 0.55));
-    const t2 = Math.max(2, draft.dailyMinutes - t1);
-    const secondaryId = draft.goals.find((g) => g !== draft.primaryGoal) || 'fitness';
-    const secObj = GOAL_OPTIONS.find((g) => g.id === secondaryId) || GOAL_OPTIONS[2];
+    const makeTitle = (tpl, m, lbl) => (typeof tpl.title === 'function' ? tpl.title(m, lbl) : tpl.title);
+    const makeLow = (tpl, lbl) => (typeof tpl.low === 'function' ? tpl.low(lbl) : tpl.low);
 
-    const newQuests = [
-      {
+    // Secondary goal: strictly ONLY from user's selected goals (NEVER hardcoded fitness!)
+    const secondaryGoal = goals.find((g) => g !== primaryGoal) || null;
+    const secondTpl = secondaryGoal
+      ? (GOAL_QUEST_TEMPLATES[secondaryGoal] || GOAL_QUEST_TEMPLATES.discipline)[0]
+      : primaryTemplates[1] || primaryTemplates[0];
+    const secondGoalId = secondaryGoal || primaryGoal;
+    const secondLbl = secondGoalId === 'custom' ? customLbl : (GOAL_OPTIONS.find((g) => g.id === secondGoalId)?.label || customLbl);
+
+    // Third quest: obstacle-tailored adaptation or 3rd selected goal
+    const thirdGoal = goals.filter((g) => g !== primaryGoal && g !== secondaryGoal)[0] || null;
+    let q3;
+    if (thirdGoal && GOAL_QUEST_TEMPLATES[thirdGoal]) {
+      const t3 = GOAL_QUEST_TEMPLATES[thirdGoal][0];
+      const lbl3 = thirdGoal === 'custom' ? customLbl : (GOAL_OPTIONS.find((g) => g.id === thirdGoal)?.label || customLbl);
+      q3 = {
         id: uid('q'),
-        title: `${t1}m focused block on: ${focusLabel}`,
-        lowEnergyTitle: `2-minute opening step on: ${focusLabel}`,
+        origin: 'onboarding',
+        title: makeTitle(t3, q3Mins, lbl3),
+        lowEnergyTitle: makeLow(t3, lbl3),
         type: 'daily',
-        category: primaryObj.category,
-        difficulty: t1 >= 25 ? 'hard' : 'medium',
-        xp: t1 >= 25 ? 35 : 25,
-        completed: false,
-        completedDates: [],
-        priority: true,
-        goalId: draft.primaryGoal,
-        experimentId: null,
-        substeps: [],
-        reminderTime: '',
-        createdAt: localDateISO()
-      },
-      {
-        id: uid('q'),
-        title: `${t2}m starter step for: ${secObj.label}`,
-        lowEnergyTitle: `2-minute check-in on: ${secObj.label}`,
-        type: 'daily',
-        category: secObj.category,
+        category: t3.cat,
         difficulty: 'easy',
         xp: 20,
         completed: false,
         completedDates: [],
         priority: true,
-        goalId: secObj.id,
+        goalId: thirdGoal,
+        experimentId: null,
+        substeps: [],
+        reminderTime: '',
+        createdAt: localDateISO()
+      };
+    } else {
+      const obstaclePhrase = primaryBlocker ? `when "${primaryBlocker}" shows up` : 'on any friction today';
+      q3 = {
+        id: uid('q'),
+        origin: 'onboarding',
+        title: `Run a ${q3Mins}m Adaptation check ${obstaclePhrase}`,
+        lowEnergyTitle: 'Write 1 sentence naming what slowed you down today',
+        type: 'daily',
+        category: primaryTemplates[0].cat,
+        difficulty: 'easy',
+        xp: 25,
+        completed: false,
+        completedDates: [],
+        priority: true,
+        goalId: primaryGoal,
+        experimentId: null,
+        substeps: [],
+        reminderTime: '',
+        createdAt: localDateISO()
+      };
+    }
+
+    return [
+      {
+        id: uid('q'),
+        origin: 'onboarding',
+        title: makeTitle(primaryTemplates[0], q1Mins, customLbl),
+        lowEnergyTitle: makeLow(primaryTemplates[0], customLbl),
+        type: 'daily',
+        category: primaryTemplates[0].cat,
+        difficulty: q1Mins >= 25 ? 'hard' : q1Mins >= 10 ? 'medium' : 'easy',
+        xp: q1Mins >= 25 ? 35 : 25,
+        completed: false,
+        completedDates: [],
+        priority: true,
+        goalId: primaryGoal,
         experimentId: null,
         substeps: [],
         reminderTime: '',
@@ -467,29 +527,93 @@ function openOnboardingModal() {
       },
       {
         id: uid('q'),
-        title: `Run 1 Adaptation Cycle when "${st.profile.blocker}" appears`,
-        lowEnergyTitle: `Write 1 sentence naming what slowed you down today`,
+        origin: 'onboarding',
+        title: makeTitle(secondTpl, q2Mins, secondLbl),
+        lowEnergyTitle: makeLow(secondTpl, secondLbl),
         type: 'daily',
-        category: 'discipline',
+        category: secondTpl.cat,
         difficulty: 'easy',
-        xp: 30,
+        xp: 20,
         completed: false,
         completedDates: [],
         priority: true,
-        goalId: draft.primaryGoal,
+        goalId: secondGoalId,
         experimentId: null,
         substeps: [],
         reminderTime: '',
         createdAt: localDateISO()
-      }
+      },
+      q3
     ];
-    // Preserve any existing quests underneath (never delete progress!)
-    const prevIds = new Set(st.quests.filter((q) => q.completed).map((q) => q.id));
-    st.quests = [...newQuests, ...st.quests.filter((q) => prevIds.has(q.id))];
+  }
+
+  function finish() {
+    exitDemoMode();
+    const st = getState();
+    const wasOnboarded = Boolean(st.onboarded);
+    const chosenGoals = draft.goals.length ? [...draft.goals] : ['discipline'];
+    const primaryId = chosenGoals.includes(draft.primaryGoal) ? draft.primaryGoal : chosenGoals[0];
+    const primaryObj = GOAL_OPTIONS.find((g) => g.id === primaryId) || GOAL_OPTIONS[0];
+    const focusLabel = primaryId === 'custom' && draft.customGoal ? draft.customGoal : primaryObj.label;
+    const dailyMins = draft.dailyMinutes || 15;
+
+    st.onboarded = true;
+    st.profile.name = draft.name || st.profile.name || 'Adapter';
+    st.profile.goals = chosenGoals;
+    st.profile.customGoal = draft.customGoal;
+    st.profile.primaryGoal = primaryId;
+    st.profile.focus = focusLabel;
+    st.profile.blockers = [...draft.blockers];
+    st.profile.blocker = draft.blockers[0] || '';
+    st.profile.dailyMinutes = dailyMins;
+    st.profile.dailyLabel = `${dailyMins} minutes`;
+    st.profile.productiveWindow = draft.productiveWindow || st.profile.productiveWindow || 'It varies by day';
+    st.profile.motivation = draft.motivation || st.profile.motivation || 'Seeing clear visual progress';
+    if (draft.goal90) {
+      st.profile.goal90 = draft.goal90;
+      st.map90.objective = draft.goal90;
+    }
+
+    const generated = buildGoalQuests(chosenGoals, primaryId, draft.customGoal, dailyMins, st.profile.blocker);
+
+    // Preserve ALL custom quests, completed quests, adaptation/experiment/lesson quests, XP, history!
+    // Only replace untouched INCOMPLETE starter/onboarding quests, and never duplicate existing titles.
+    const preserved = st.quests.filter((q) => {
+      if (q.completed) return true;
+      const isStarter = q.origin === 'starter' || q.origin === 'onboarding' || String(q.id).startsWith('q_start_');
+      return !isStarter;
+    });
+
+    const existingTitles = new Set(preserved.map((q) => normalizeText(q.title)));
+    const freshToAdd = generated.filter((gq) => !existingTitles.has(normalizeText(gq.title)));
+
+    // Keep priority capped at 3 cleanly without erasing custom quests
+    const existingPriorityCount = preserved.filter((q) => q.priority && !q.completed).length;
+    let slots = Math.max(0, 3 - existingPriorityCount);
+    freshToAdd.forEach((gq) => {
+      if (slots > 0) {
+        gq.priority = true;
+        slots -= 1;
+      } else {
+        gq.priority = false;
+      }
+    });
+
+    st.quests = [...preserved, ...freshToAdd];
+    // Ensure fresh onboarding places new starter quests at top for immediate clarity
+    if (!wasOnboarded) {
+      st.quests = [...freshToAdd, ...preserved];
+    }
+
     saveState();
     modal.remove();
     switchToApp('home');
-    showToast(`Welcome, ${st.profile.name}! Your personalized HQ is ready.`, 'success');
+    showToast(
+      wasOnboarded
+        ? 'Goals updated! All your custom quests, completed quests, and XP were preserved.'
+        : `Welcome, ${st.profile.name}! Your personalized HQ is ready.`,
+      'success'
+    );
   }
 
   render();
@@ -826,6 +950,7 @@ function renderQuestsTab(container) {
     if (!title) return;
     s.quests.unshift({
       id: uid('q'),
+      origin: 'custom',
       title,
       lowEnergyTitle: String(fd.get('lowEnergyTitle') || '').trim() || `2-minute start: ${title.slice(0, 50)}`,
       type: String(fd.get('type')),
@@ -1188,6 +1313,7 @@ function renderLearnTab(container) {
       if (!lesson) return;
       s.quests.unshift({
         id: uid('q'),
+        origin: 'lesson',
         title: lesson.activity,
         lowEnergyTitle: `2m start: ${lesson.activity.slice(0, 50)}`,
         type: 'learning',
@@ -1266,6 +1392,7 @@ function renderProfileTab(container) {
               Import Validated Backup (JSON)
               <input type="file" id="pf-import" accept="application/json" class="sr-only" />
             </label>
+            ${hasPreImportRecovery() ? `<button type="button" class="btn btn-ghost btn-sm" id="pf-restore-recovery">Restore Pre-Import Recovery Backup</button>` : ''}
             <button type="button" class="btn btn-secondary" id="pf-feedback">Send Beta Feedback</button>
             <button type="button" class="btn btn-danger" id="pf-delete-all">Delete All Local Data</button>
           </div>
@@ -1304,7 +1431,7 @@ function renderProfileTab(container) {
     renderProfileTab(container);
   });
 
-  container.querySelector('#pf-edit-goals')?.addEventListener('click', openOnboardingModal);
+  container.querySelector('#pf-edit-goals')?.addEventListener('click', () => openOnboardingModal({ editing: true }));
   container.querySelector('#pf-feedback')?.addEventListener('click', openFeedbackModal);
 
   container.querySelector('#pf-export')?.addEventListener('click', () => {
@@ -1316,18 +1443,69 @@ function renderProfileTab(container) {
     showToast('JSON backup downloaded.', 'success');
   });
 
+  container.querySelector('#pf-restore-recovery')?.addEventListener('click', () => {
+    if (!confirm('Restore the automatic snapshot saved right before your last import?')) return;
+    const res = restorePreImportRecovery();
+    if (!res.ok) showToast(res.error, 'error');
+    else {
+      showToast('Pre-import recovery backup restored!', 'success');
+      applyBodyPrefs();
+      renderProfileTab(container);
+    }
+  });
+
   container.querySelector('#pf-import')?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const res = validateAndImportJSON(String(reader.result));
-      if (!res.ok) showToast(res.error, 'error');
-      else {
-        showToast('Backup imported successfully!', 'success');
-        applyBodyPrefs();
-        renderProfileTab(container);
+      const rawText = String(reader.result);
+      const check = inspectBackupJSON(rawText);
+      e.target.value = '';
+      if (!check.ok) {
+        showToast(check.error, 'error');
+        return;
       }
+      const p = check.preview;
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Confirm Backup Import');
+      modal.innerHTML = `
+        <div class="modal-panel" style="max-width:500px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="badge">Backup Preview · ${escapeHtml(p.format)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="imp-cancel">Cancel</button>
+          </div>
+          <h2 style="font-size:1.3rem; margin-bottom:8px;">Confirm Backup Import</h2>
+          <p class="muted" style="font-size:0.84rem;">An automatic recovery snapshot of your current progress will be saved before importing.</p>
+          <div class="card-subtle" style="margin:12px 0; display:flex; flex-direction:column; gap:6px; font-size:0.88rem;">
+            <div><strong>Profile:</strong> ${escapeHtml(p.name)}</div>
+            <div><strong>Progress:</strong> Level ${p.level} ${escapeHtml(p.rank)} (${p.totalXp} Total XP)</div>
+            <div><strong>Contents:</strong> ${pluralize(p.questsCount, 'quest')}, ${pluralize(p.adaptationsCount, 'adaptation')}, ${pluralize(p.focusSessionsCount, 'focus session')}</div>
+            ${p.exportedAt ? `<div class="muted" style="font-size:0.76rem;">Exported: ${escapeHtml(p.exportedAt)}</div>` : ''}
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="imp-cancel-2">Cancel</button>
+            <button type="button" class="btn btn-primary" id="imp-confirm">Confirm &amp; Import</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      const close = () => modal.remove();
+      modal.querySelector('#imp-cancel').addEventListener('click', close);
+      modal.querySelector('#imp-cancel-2').addEventListener('click', close);
+      modal.querySelector('#imp-confirm').addEventListener('click', () => {
+        const res = validateAndImportJSON(rawText);
+        close();
+        if (!res.ok) showToast(res.error, 'error');
+        else {
+          showToast('Backup imported! A recovery snapshot of your prior state was saved.', 'success');
+          applyBodyPrefs();
+          renderProfileTab(container);
+        }
+      });
     };
     reader.readAsText(file);
   });
@@ -1461,9 +1639,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Landing & Global Nav
-  document.getElementById('hero-start-btn')?.addEventListener('click', openOnboardingModal);
-  document.getElementById('final-start-btn')?.addEventListener('click', openOnboardingModal);
-  document.getElementById('nav-start-btn')?.addEventListener('click', openOnboardingModal);
+  document.getElementById('hero-start-btn')?.addEventListener('click', () => {
+    if (getState().onboarded) switchToApp('home');
+    else openOnboardingModal({ editing: false });
+  });
+  document.getElementById('final-start-btn')?.addEventListener('click', () => {
+    if (getState().onboarded) switchToApp('home');
+    else openOnboardingModal({ editing: false });
+  });
+  document.getElementById('nav-start-btn')?.addEventListener('click', () => {
+    if (getState().onboarded) switchToApp('home');
+    else openOnboardingModal({ editing: false });
+  });
+
+  // Returning users who completed onboarding reopen Dashboard automatically on refresh
+  if (getState().onboarded && window.location.hash !== '#landing') {
+    switchToApp('home');
+  }
 
   const launchDemo = () => { enterDemoMode(); switchToApp('home'); };
   document.getElementById('hero-demo-btn')?.addEventListener('click', launchDemo);

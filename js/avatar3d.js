@@ -229,7 +229,7 @@ export function mountAvatarViewer(container, avatar, xp = 0, { compact = false }
   const hud = document.createElement('div');
   hud.className = 'avatar-hud-controls';
   hud.innerHTML = `
-    <span class="badge" id="av-mode-badge" style="font-size:0.68rem;">Loading 3D...</span>
+    <span class="badge av-mode-badge" style="font-size:0.68rem;">Loading 3D...</span>
     <div style="display:flex; gap:4px;">
       <button type="button" class="btn btn-ghost btn-sm" data-av-zoom="in" style="min-height:28px; padding:2px 8px;" aria-label="Zoom in">+</button>
       <button type="button" class="btn btn-ghost btn-sm" data-av-zoom="out" style="min-height:28px; padding:2px 8px;" aria-label="Zoom out">−</button>
@@ -284,7 +284,7 @@ export function mountAvatarViewer(container, avatar, xp = 0, { compact = false }
   }
 
   function start2DFallback() {
-    const badge = hud.querySelector('#av-mode-badge');
+    const badge = hud.querySelector('.av-mode-badge');
     if (badge) badge.textContent = 'Interactive 2.5D';
     let t = 0;
     const loop = () => {
@@ -318,7 +318,7 @@ export function mountAvatarViewer(container, avatar, xp = 0, { compact = false }
       return;
     }
 
-    const badge = hud.querySelector('#av-mode-badge');
+    const badge = hud.querySelector('.av-mode-badge');
     if (badge) badge.textContent = '3D · Drag to Rotate';
 
     const scene = new THREE.Scene();

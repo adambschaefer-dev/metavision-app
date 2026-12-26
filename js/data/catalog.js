@@ -28,6 +28,65 @@ export const GOAL_OPTIONS = [
   { id: 'custom', label: 'Custom goal', icon: 'plus', category: 'purpose', desc: 'Define your own personal priority.' }
 ];
 
+export const GOAL_QUEST_TEMPLATES = {
+  discipline: [
+    { title: (m) => `Complete a ${m}m distraction-free priority block`, low: 'Start your priority task for 2 minutes', cat: 'discipline' },
+    { title: (m) => `Spend ${m}m planning tomorrow's top 3 priorities`, low: 'Write down 1 priority for tomorrow', cat: 'discipline' }
+  ],
+  academics: [
+    { title: (m) => `Complete a ${m}m focused study & recall block`, low: 'Open your notes and review 1 concept for 2 minutes', cat: 'mind' },
+    { title: (m) => `Spend ${m}m outlining your next assignment or exam topic`, low: 'Write the first 2 bullet points of your next assignment', cat: 'mind' }
+  ],
+  fitness: [
+    { title: (m) => `Complete ${m}m of planned movement or training`, low: 'Do 2 minutes of gentle stretching or mobility', cat: 'body' },
+    { title: (m) => `Spend ${m}m prepping gear, hydration, or recovery`, low: 'Drink a glass of water and lay out comfy clothes', cat: 'body' }
+  ],
+  finances: [
+    { title: (m) => `Spend ${m}m reviewing spending or updating your budget`, low: 'Check your account balance calmly for 2 minutes', cat: 'finances' },
+    { title: (m) => `Spend ${m}m on a savings, debt, or income-building step`, low: 'Log today\'s purchases without judgment (2m)', cat: 'finances' }
+  ],
+  emotions: [
+    { title: (m) => `Take ${m}m for an emotion-labeling & reset check-in`, low: 'Name 1 emotion you feel right now in one sentence', cat: 'emotional' },
+    { title: (m) => `Practice ${m}m of calm breathing or reflective journaling`, low: 'Take 5 slow breaths before reacting today', cat: 'emotional' }
+  ],
+  confidence: [
+    { title: (m) => `Keep one ${m}m promise to yourself on an important task`, low: 'Complete one tiny 2-minute promise to yourself', cat: 'emotional' },
+    { title: (m) => `Spend ${m}m logging 2 pieces of real effort from today`, low: 'Write down 1 win from today', cat: 'emotional' }
+  ],
+  relationships: [
+    { title: (m) => `Spend ${m}m sending a thoughtful check-in or calling someone`, low: 'Send one genuine 2-sentence text to someone you value', cat: 'purpose' },
+    { title: (m) => `Practice ${m}m of phone-down active listening`, low: 'Put your phone face-down during one conversation', cat: 'purpose' }
+  ],
+  procrastination: [
+    { title: (m) => `Use the 2-minute start rule for a ${m}m avoided task`, low: 'Touch the avoided task for just 2 minutes (permission to stop)', cat: 'discipline' },
+    { title: (m) => `Spend ${m}m breaking one big task into tiny verb steps`, low: 'Write the single smallest next physical step', cat: 'discipline' }
+  ],
+  focus: [
+    { title: (m) => `Run a ${m}m phone-away Focus Timer block`, low: 'Put your phone out of reach for 2 minutes of single-tasking', cat: 'mind' },
+    { title: (m) => `Spend ${m}m working in single-tab mode on one priority`, low: 'Close unrelated browser tabs before starting', cat: 'mind' }
+  ],
+  sleep: [
+    { title: (m) => `Follow a ${m}m screen-free evening wind-down`, low: 'Plug your phone in away from your bed tonight', cat: 'body' },
+    { title: (m) => `Spend ${m}m setting up a steady wake-time cue for tomorrow`, low: 'Set one consistent wake alarm and dim lights early', cat: 'body' }
+  ],
+  career: [
+    { title: (m) => `Invest ${m}m in a portfolio, resume, or career skill block`, low: 'Read or draft 1 line toward your career goal (2m)', cat: 'mind' },
+    { title: (m) => `Spend ${m}m researching roles, mentors, or outreach`, low: 'Save 1 helpful career resource or job note', cat: 'finances' }
+  ],
+  habits: [
+    { title: (m) => `Spend ${m}m resetting your space to remove unwanted cues`, low: 'Move 1 distracting item out of arm\'s reach', cat: 'discipline' },
+    { title: (m) => `Practice ${m}m of your chosen replacement habit`, low: 'Pause for 60 seconds when an automatic urge appears', cat: 'discipline' }
+  ],
+  purpose: [
+    { title: (m) => `Take ${m}m for one action aligned with a core personal value`, low: 'Name 1 value you want to practice today', cat: 'purpose' },
+    { title: (m) => `Spend ${m}m reviewing your 90-day direction and next step`, low: 'Read your 90-day objective once today', cat: 'purpose' }
+  ],
+  custom: [
+    { title: (m, lbl) => `Dedicate ${m}m to: ${lbl}`, low: (lbl) => `Take a 2-minute starter step on: ${lbl}`, cat: 'purpose' },
+    { title: (m, lbl) => `Spend ${m}m planning the next milestone for: ${lbl}`, low: (lbl) => `Write 1 small next action for: ${lbl}`, cat: 'purpose' }
+  ]
+};
+
 export const BLOCKER_OPTIONS = [
   'Procrastination',
   'Inconsistency',

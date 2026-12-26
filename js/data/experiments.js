@@ -603,11 +603,21 @@ export function recommendExperiments(state, count = 3) {
     });
 
   const goals = new Set(state.profile?.goals || []);
-  const primary = state.profile?.primaryGoal || 'discipline';
+  const primary = state.profile?.primaryGoal || '';
+  const wantsFitness = goals.has('fitness') || primary === 'fitness';
+  const wantsSleep = goals.has('sleep') || primary === 'sleep';
   const activeIds = new Set((state.experiments?.active || []).map((e) => e.experimentId));
   const doneIds = new Set((state.experiments?.completed || []).map((e) => e.experimentId));
 
-  const scored = EXPERIMENTS.filter((e) => !activeIds.has(e.id)).map((exp) => {
+  const eligible = EXPERIMENTS.filter((e) => {
+    if (activeIds.has(e.id)) return false;
+    // Never recommend fitness experiments if user did not select fitness
+    if (e.goalId === 'fitness' && !wantsFitness) return false;
+    if (e.goalId === 'sleep' && !wantsSleep && goals.size > 0) return false;
+    return true;
+  });
+
+  const scored = eligible.map((exp) => {
     let score = 0;
     const reasons = [];
     if (exp.goalId === primary) {

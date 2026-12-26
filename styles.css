@@ -250,6 +250,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   padding: 8px 0;
   scrollbar-width: none;
 }
+@media (min-width: 960px) {
+  .app-subnav-scroll {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
 .app-subnav-scroll::-webkit-scrollbar { display: none; }
 .subnav-pill {
   display: inline-flex; align-items: center; gap: 6px;
