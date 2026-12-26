@@ -1,7 +1,7 @@
 {
-  "name": "ADAPT // Personal Development",
+  "name": "ADAPT 3.0 // Character Evolution",
   "short_name": "ADAPT",
-  "description": "Understand yourself. Learn from setbacks. Adapt your behavior.",
+  "description": "Understand yourself, learn from setbacks, evolve your 3D character, and track personal growth.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
