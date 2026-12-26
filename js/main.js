@@ -1437,9 +1437,11 @@ function renderProfileTab(container) {
   container.querySelector('#pf-export')?.addEventListener('click', () => {
     const blob = new Blob([exportUserDataJSON()], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `adapt-3-backup-${localDateISO()}.json`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('JSON backup downloaded.', 'success');
   });
 
